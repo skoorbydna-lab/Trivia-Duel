@@ -97,6 +97,9 @@ h2{margin:0 0 10px;font-size:22px}
 .claim{background:rgba(255,210,63,.15);border:1px solid rgba(255,210,63,.4);color:#fff;font-size:15px}
 .claim .btns{margin-top:12px}
 .savenudge{display:block;width:100%;margin:12px 0 0;background:rgba(255,159,67,.18);border:1px solid rgba(255,159,67,.5);color:#fff;font-size:14px;font-weight:500;padding:10px 12px;border-radius:12px;text-align:left;line-height:1.35}
+.nav{display:flex;align-items:center;gap:8px;margin:12px 0 2px}
+.nav span{flex:1;text-align:center;font-weight:600;font-size:16px}
+.nav button{background:rgba(255,255,255,.12);color:#fff;padding:8px 14px;font-size:16px;border-radius:12px}
 @media (max-width:420px){.qtext{font-size:22px}.opt{font-size:17px;min-height:78px}.logo{font-size:38px}.code{font-size:46px}.settings{grid-template-columns:1fr}}
 </style>
 </head>
@@ -1522,22 +1525,29 @@ async function submitDaily(g){
     await b.commit();
     P.profile = {...pr, ...np}; P.todayDoc = {...(P.todayDoc || {}), score: me.s, correct: me.c, done: true};
     S.dailyResult.saving = false; update();
-    await loadBoard('today');
+    S.dayBack = 0; await loadBoard('today');
     const rows = S.boardData.today;
     if (Array.isArray(rows)){ const i = rows.findIndex(isMine); if (i >= 0) S.dailyResult.rank = i + 1; }
   }catch(e){ S.dailyResult.saving = false; S.dailyResult.error = authErr(e); }
   update();
 }
 
+// Day and Week boards can step back through earlier days and weeks (back to the first quiz day).
+const FIRST_DAY = '2026-11-08';
+S.dayBack = 0; S.weekBack = 0;
+const viewDay = () => addDays(ukDay(), -S.dayBack);
+const viewWeek = () => addDays(weekStart(ukDay()), -7 * S.weekBack);
+const boardTag = kind => kind + '|' + (kind === 'today' ? viewDay() : kind === 'week' ? viewWeek() : '');
 async function loadBoard(kind){
+  const tag = boardTag(kind);
   S.boardData[kind] = 'loading'; update();
   try{
     let rows;
     if (kind === 'week'){
-      const [cur] = await Promise.all([loadWeek(weekStart(ukDay())), weekCache[lastWeekStart()] && weekCache[lastWeekStart()].length ? null : loadWeek(lastWeekStart())]);
+      const [cur] = await Promise.all([loadWeek(viewWeek()), S.weekBack || (weekCache[lastWeekStart()] && weekCache[lastWeekStart()].length) ? null : loadWeek(lastWeekStart())]);
       rows = cur.map(r => ({id: r.id, ids: r.ids, name: r.name, v: fmt(r.total), sub: avgSub(r.total, r.days)}));
     } else if (kind === 'today'){
-      const s = await fdb.collection(DAYS).doc(ukDay()).collection('scores').orderBy('score', 'desc').limit(60).get();
+      const s = await fdb.collection(DAYS).doc(viewDay()).collection('scores').orderBy('score', 'desc').limit(60).get();
       let raw = s.docs.map(d => ({id: d.id, ...d.data()})).filter(r => r.done);
       await freshNames(raw.map(r => r.id)); useCurrentNames(raw);
       raw = groupByName(raw, (t, r) => { if ((r.score || 0) > (t.score || 0)){ t.score = r.score; t.correct = r.correct; } });
@@ -1552,9 +1562,10 @@ async function loadBoard(kind){
           (t, r) => { t.live = Math.max(t.live, r.live); t.best = Math.max(t.best || 0, r.best || 0); })
         .sort((a, b) => b.live - a.live || (b.best || 0) - (a.best || 0)).map(r => ({id: r.id, ids: r.ids, name: r.name, v: '🔥 ' + r.live, sub: `best ${r.best || r.live}`}));
     }
+    if (boardTag(kind) !== tag) return;
     S.boardData[kind] = rows.slice(0, 50);
     if (kind === 'total' || kind === 'streak') rows.forEach(r => { if (r.name) nameCache[r.id] = r.name; });
-  }catch(e){ S.boardData[kind] = {error: authErr(e)}; }
+  }catch(e){ if (boardTag(kind) === tag) S.boardData[kind] = {error: authErr(e)}; }
   update();
 }
 
@@ -1564,14 +1575,22 @@ function renderBoards(){
   let body;
   if (rows === undefined || rows === 'loading') body = '<p class="mut center">Loading…</p>';
   else if (rows.error) body = `<p class="err">${esc(rows.error)}</p>`;
-  else if (!rows.length) body = `<p class="mut center">${k === 'week' ? 'No scores this week yet.' : k === 'today' ? 'Nobody has played today yet. Be the first!' : k === 'streak' ? 'No live streaks yet.' : 'No scores yet.'}</p>`;
+  else if (!rows.length) body = `<p class="mut center">${k === 'week' ? (S.weekBack ? 'No scores that week.' : 'No scores this week yet.') : k === 'today' ? (S.dayBack ? 'No scores that day.' : 'Nobody has played today yet. Be the first!') : k === 'streak' ? 'No live streaks yet.' : 'No scores yet.'}</p>`;
   else body = `<div class="board">${rows.map((r, i) => `<div class="br ${isMine(r) ? 'me' : ''}"><span class="rk">${i < 3 ? medals[i] : i + 1}</span><span class="nm">${esc(r.name || 'Player')}${isMine(r) ? '<span class="you">you</span>' : ''}<small>${esc(r.sub)}</small></span><span class="sc" style="width:auto;min-width:64px">${esc(r.v)}</span></div>`).join('')}</div>`;
-  const lw = winners(weekCache[lastWeekStart()]);
-  const lastWin = k === 'week' && lw.length ? `<div class="winner small">🏆 Last week (${esc(weekLabel(lastWeekStart()))}): <b>${winnerNames(lw)}</b> · ${fmt(lw[0].total)} pts</div>` : '';
-  const note = k === 'week' ? `This week: ${esc(weekLabel(weekStart(ukDay())))} · winner announced Sunday morning` : k === 'today' ? `Scores for ${esc(prettyDay(ukDay()))}` : k === 'total' ? 'All daily quiz points added up' : 'Days in a row playing the daily quiz';
+  const lw = winners(S.weekBack ? (Array.isArray(rows) ? weekCache[viewWeek()] : []) : weekCache[lastWeekStart()]);
+  const lastWin = k !== 'week' || !lw.length ? '' : S.weekBack
+    ? `<div class="winner small">🏆 ${lw.length > 1 ? 'Joint winners' : 'Winner'}: <b>${winnerNames(lw)}</b> · ${fmt(lw[0].total)} pts</div>`
+    : `<div class="winner small">🏆 Last week (${esc(weekLabel(lastWeekStart()))}): <b>${winnerNames(lw)}</b> · ${fmt(lw[0].total)} pts</div>`;
+  const dayName = d => new Date(dayUTC(d)).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
+  const navLabel = k === 'today' ? (S.dayBack === 0 ? 'Today' : S.dayBack === 1 ? 'Yesterday' : dayName(viewDay())) + (S.dayBack > 1 ? '' : ` · ${dayName(viewDay())}`)
+    : k === 'week' ? (S.weekBack === 0 ? 'This week' : S.weekBack === 1 ? 'Last week' : 'Week') + ` · ${weekLabel(viewWeek())}` : '';
+  const canBack = k === 'today' ? viewDay() > FIRST_DAY : k === 'week' ? viewWeek() > weekStart(FIRST_DAY) : false;
+  const back = k === 'today' ? S.dayBack : S.weekBack;
+  const nav = navLabel ? `<div class="nav"><button data-act="navPrev" ${canBack ? '' : 'disabled'} aria-label="Earlier">◀</button><span>${esc(navLabel)}</span><button data-act="navNext" ${back ? '' : 'disabled'} aria-label="Later">▶</button></div>` : '';
+  const note = k === 'week' ? (S.weekBack ? 'Final standings' : 'Winner announced Sunday morning') : k === 'today' ? '' : k === 'total' ? 'All daily quiz points added up' : 'Days in a row playing the daily quiz';
   return `<div class="top"><span class="chip">🏆 Leaderboards</span><button class="leave" data-act="home">Back</button></div>
-  <div class="card"><div class="tabs">${tab('today', 'Today')}${tab('week', 'Week')}${tab('total', 'All-time')}${tab('streak', 'Streaks')}</div>
-    <p class="mut center" style="margin:6px 0 0;font-size:14px">${note}</p>${lastWin}${body}
+  <div class="card"><div class="tabs">${tab('today', 'Day')}${tab('week', 'Week')}${tab('total', 'All-time')}${tab('streak', 'Streaks')}</div>
+    ${nav}${note ? `<p class="mut center" style="margin:6px 0 0;font-size:14px">${note}</p>` : ''}${lastWin}${body}
     <button class="big ghost" data-act="refreshBoard" style="margin-top:14px">Refresh</button></div>`;
 }
 
@@ -1589,10 +1608,12 @@ Object.assign(actions, {
   home(){ S.screen = 'home'; S.err = ''; S.pname = undefined; S.claim = null; update(); },
   profile(){ S.screen = 'profile'; S.err = ''; S.pname = undefined; S.after = null; S.claim = null; update(); },
   daily(){ S.err = ''; S.after = P.profile ? null : 'daily'; S.screen = P.profile ? 'daily' : 'profile'; update(); },
-  boards(){ S.screen = 'boards'; S.err = ''; loadBoard(S.board); },
+  boards(){ S.screen = 'boards'; S.err = ''; S.dayBack = 0; S.weekBack = 0; loadBoard(S.board); },
+  navPrev(){ if (S.board === 'today') S.dayBack++; else S.weekBack++; loadBoard(S.board); },
+  navNext(){ if (S.board === 'today') S.dayBack = Math.max(0, S.dayBack - 1); else S.weekBack = Math.max(0, S.weekBack - 1); loadBoard(S.board); },
   tab(el){ S.board = el.dataset.k; loadBoard(S.board); },
   refreshBoard(){ loadBoard(S.board); },
-  weekBoard(){ S.screen = 'boards'; S.board = 'week'; S.err = ''; loadBoard('week'); },
+  weekBoard(){ S.screen = 'boards'; S.board = 'week'; S.weekBack = 0; S.err = ''; loadBoard('week'); },
   notMe(){ S.claim = null; S.pname = ''; update(); setTimeout(() => { const b = document.getElementById('pnm'); if (b) b.focus(); }, 50); },
   async saveName(){
     const box = document.getElementById('pnm');
