@@ -8,7 +8,7 @@ A quick-fire multiple-choice trivia game with a British flavour. Same questions,
 - Players create a name once; the device remembers them, and they can save to Google to carry their player to other devices
 - Leaderboards: Day, Week (Sunday–Saturday), All-time (total points) and Streaks (days in a row); step back through earlier days and weeks
 - The weekly winner is announced on the home screen every Sunday
-- 240 questions kept only for the Daily Quiz; no repeats for 24 days
+- 1,296 questions kept only for the Daily Quiz; every question goes at least 4 months before it comes round again
 
 ## Games
 - Live multiplayer with 4-letter game codes, or solo practice
