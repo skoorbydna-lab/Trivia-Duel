@@ -100,6 +100,8 @@ h2{margin:0 0 10px;font-size:22px}
 .nav{display:flex;align-items:center;gap:8px;margin:12px 0 2px}
 .nav span{flex:1;text-align:center;font-weight:600;font-size:16px}
 .nav button{background:rgba(255,255,255,.12);color:#fff;padding:8px 14px;font-size:16px;border-radius:12px}
+.catchup{margin-top:10px;font-size:17px}
+.cuhint{font-size:13px;color:var(--mut);margin:6px 0 0;text-align:center}
 @media (max-width:420px){.qtext{font-size:22px}.opt{font-size:17px;min-height:78px}.logo{font-size:38px}.code{font-size:46px}.settings{grid-template-columns:1fr}}
 </style>
 </head>
@@ -2112,7 +2114,7 @@ function render(d){
       <p class="mut">${waited ? 'Nobody is hosting code <b>' + esc(S.code) + '</b> right now. Check the code, or ask the host to create the game first.' : 'Looking for the host…'}</p></div>`;
   }
   if (g.ph === 'l') return head + renderLobby(g, pl, amHost);
-  if (g.ph === 'c' && S.daily) return head + `<div class="card center"><h2>Today's Daily Quiz</h2><p class="mut">${g.q.length} hard questions · mixed topics · ${g.d}s each</p>
+  if (g.ph === 'c' && S.daily) return head + `<div class="card center"><h2>${S.catchup ? esc(weekdayOf(S.daily)) + "'s quiz (catch-up)" : "Today's Daily Quiz"}</h2><p class="mut">${g.q.length} hard questions · mixed topics · ${g.d}s each</p>
       <div class="count" id="tnum">3</div><p class="mut">One attempt only — good luck, ${esc(P.profile ? P.profile.name : '')}!</p></div>`;
   if (g.ph === 'c') return head + `<div class="card center"><h2>Get ready!</h2><p class="mut">${g.q.length} questions · ${esc(LEVELS[g.lv]||'Mixed')} · ${esc(g.cat)} · ${g.d}s each</p>
       <div class="count" id="tnum">3</div><p class="mut">Faster correct answers score more points.</p></div>`;
@@ -2525,10 +2527,30 @@ async function loadProfile(){
     P.today = ukDay();
     const t = await scoreRef(P.today).get();
     P.todayDoc = t.exists ? t.data() : null;
+    P.yDay = prevDay(P.today);
+    const y = P.yDay >= FIRST_DAY ? await scoreRef(P.yDay).get() : null;
+    P.yDoc = y && y.exists ? y.data() : null;
     P.err = '';
   }catch(e){ P.err = authErr(e); }
   P.loaded = true; update();
   if (new Date(dayUTC(ukDay())).getUTCDay() === 0) loadLastWeek();
+}
+
+// One catch-up a week (Sunday–Saturday): a player who missed yesterday's quiz can play it today.
+function catchupInfo(){
+  const t = ukDay(), y = prevDay(t);
+  if (!P.loaded || !P.profile || y < FIRST_DAY || P.yDay !== y || P.yDoc) return null;
+  return {day: y, used: P.profile.catchupWeek === weekStart(t)};
+}
+const weekdayOf = d => new Date(dayUTC(d)).toLocaleDateString('en-GB', {weekday: 'long', timeZone: 'UTC'});
+async function streakEndingAt(endDay){
+  let n = 0;
+  for (let d = endDay; d >= FIRST_DAY; d = prevDay(d)){
+    const s = await scoreRef(d).get();
+    if (!(s.exists && s.data().done)) break;
+    n++;
+  }
+  return n;
 }
 
 function dailyCard(){
@@ -2548,6 +2570,9 @@ function dailyCard(){
     <div class="dhead"><span class="dtitle">📅 Daily Quiz</span><span class="mut">${esc(prettyDay(day))}</span></div>
     <p class="dstat">${status}</p>
     ${btn}
+    ${(() => { const cu = catchupInfo(); if (!cu) return '';
+      return cu.used ? `<p class="cuhint">↩︎ You missed yesterday's quiz, but you've already used this week's catch-up. You get a new one on Sunday.</p>`
+        : `<button class="big ghost catchup" data-act="catchup">↩︎ Missed yesterday? Play ${esc(weekdayOf(cu.day))}'s quiz</button><p class="cuhint">You can catch up on one missed day each week (Sunday–Saturday).</p>`; })()}
     ${pr && !P.google ? `<button class="savenudge" data-act="profile">⚠️ Your player is only saved in this browser. <u>Save to Google</u> so you never lose it.</button>` : ''}
     <div class="drow"><button class="link" data-act="profile">${pr ? `👤 ${esc(pr.name)}${streak ? ` · 🔥 ${streak}` : ''} · edit` : '👤 Create your player'}</button>
     ${td ? '' : `<button class="link" data-act="boards">🏆 Leaderboards</button>`}</div>
@@ -2590,8 +2615,10 @@ ${S.claim ? `<div class="note claim"><b>A player called "${esc(S.claim)}" alread
 }
 
 function renderDailyIntro(){
-  return `<div class="top"><span class="chip">📅 Daily Quiz</span><button class="leave" data-act="home">Back</button></div>
-  <div class="card center"><h2>${esc(prettyDay(ukDay()))}</h2>
+  const cu = S.catchupDay;
+  return `<div class="top"><span class="chip">${cu ? '↩︎ Catch-up quiz' : '📅 Daily Quiz'}</span><button class="leave" data-act="home">Back</button></div>
+  <div class="card center"><h2>${esc(prettyDay(cu || ukDay()))}</h2>
+    ${cu ? `<p class="note claim" style="text-align:left">This is <b>yesterday's</b> quiz. Your score counts for ${esc(weekdayOf(cu))} and keeps your streak going. It uses up your <b>one catch-up for this week</b>.</p>` : ''}
     <p class="mut">10 hard questions from every topic · 20 seconds each · faster correct answers score more.</p>
     <p><b>You only get one attempt.</b> Quitting part-way through still uses it up.</p>
     <button class="big primary" data-act="startDaily" ${P.busy?'disabled':''}>${P.busy ? 'Getting ready…' : "I'm ready — start"}</button>
@@ -2604,7 +2631,7 @@ function renderDailyOver(g, pl){
     <p class="mut" style="margin:0">${me.c} out of ${g.q.length} correct</p>
     <div class="stats" style="margin:18px 0">
       <div><b>🔥 ${r.streak || '–'}</b><span>day streak</span></div>
-      <div><b>${r.rank ? '#' + r.rank : r.saving ? '…' : '–'}</b><span>today's rank</span></div>
+      <div><b>${r.rank ? '#' + r.rank : r.saving ? '…' : '–'}</b><span>${S.catchup ? esc(weekdayOf(S.daily)) + "'s rank" : "today's rank"}</span></div>
     </div>
     ${r.saving ? '<p class="mut">Saving your score…</p>' : r.error ? `<p class="err">${esc(r.error)}</p>` : (P.google ? '<p class="mut">Saved. Come back tomorrow for a new quiz!</p>' : '<p class="mut">Saved. Come back tomorrow for a new quiz!</p><button class="savenudge" data-act="profile">⚠️ Save your player to Google so you keep your scores and streak on any phone or browser.</button>')}
     <div class="btns"><button class="big primary" data-act="boards">Leaderboards</button><button class="big ghost" data-act="leave">Home</button></div></div>`;
@@ -2613,19 +2640,33 @@ function renderDailyOver(g, pl){
 async function submitDaily(g){
   S.dailySent = true;
   const me = standings(g, players(peers()))[0] || {s:0, c:0};
-  const day = S.daily, pr = P.profile || {};
-  const streak = pr.lastDay === day ? (pr.streak || 1) : pr.lastDay === prevDay(day) ? (pr.streak || 0) + 1 : 1;
-  const np = {name: pr.name, total: (pr.total || 0) + me.s, days: (pr.days || 0) + 1, correct: (pr.correct || 0) + me.c,
-              streak, best: Math.max(pr.best || 0, streak), lastDay: day, lastScore: me.s, updated: TS()};
-  S.dailyResult = {streak, saving: true}; update();
+  const day = S.daily, pr = P.profile || {}, catchup = !!S.catchup;
+  let streak = pr.lastDay === day ? (pr.streak || 1) : pr.lastDay === prevDay(day) ? (pr.streak || 0) + 1 : 1;
+  S.dailyResult = {streak: catchup ? null : streak, saving: true}; update();
   try{
-    const b = fdb.batch();
-    b.update(scoreRef(day), {score: me.s, correct: me.c, done: true, streak});
-    b.set(playerRef(), np, {merge: true});
-    await b.commit();
-    P.profile = {...pr, ...np}; P.todayDoc = {...(P.todayDoc || {}), score: me.s, correct: me.c, done: true};
-    S.dailyResult.saving = false; update();
-    S.dayBack = 0; await loadBoard('today');
+    let np;
+    if (catchup){
+      // A catch-up fills a gap, so count the streak again from the saved days.
+      await scoreRef(day).update({score: me.s, correct: me.c, done: true});
+      const end = P.todayDoc && P.todayDoc.done && P.today === ukDay() ? ukDay() : day;
+      streak = await streakEndingAt(end);
+      const lastDay = (pr.lastDay || '') > day ? pr.lastDay : day;
+      np = {name: pr.name, total: (pr.total || 0) + me.s, days: (pr.days || 0) + 1, correct: (pr.correct || 0) + me.c,
+            streak, best: Math.max(pr.best || 0, streak), lastDay, updated: TS()};
+      await playerRef().set(np, {merge: true});
+      P.yDoc = {...(P.yDoc || {}), score: me.s, correct: me.c, done: true};
+    } else {
+      np = {name: pr.name, total: (pr.total || 0) + me.s, days: (pr.days || 0) + 1, correct: (pr.correct || 0) + me.c,
+            streak, best: Math.max(pr.best || 0, streak), lastDay: day, lastScore: me.s, updated: TS()};
+      const b = fdb.batch();
+      b.update(scoreRef(day), {score: me.s, correct: me.c, done: true, streak});
+      b.set(playerRef(), np, {merge: true});
+      await b.commit();
+      P.todayDoc = {...(P.todayDoc || {}), score: me.s, correct: me.c, done: true};
+    }
+    P.profile = {...pr, ...np};
+    S.dailyResult.streak = streak; S.dailyResult.saving = false; update();
+    S.dayBack = Math.round((dayUTC(ukDay()) - dayUTC(day)) / 864e5); await loadBoard('today');
     const rows = S.boardData.today;
     if (Array.isArray(rows)){ const i = rows.findIndex(isMine); if (i >= 0) S.dailyResult.rank = i + 1; }
   }catch(e){ S.dailyResult.saving = false; S.dailyResult.error = authErr(e); }
@@ -2707,8 +2748,9 @@ function handleLinkError(e){
 Object.assign(actions, {
   home(){ S.screen = 'home'; S.err = ''; S.pname = undefined; S.claim = null; update(); },
   profile(){ S.screen = 'profile'; S.err = ''; S.pname = undefined; S.after = null; S.claim = null; update(); },
-  daily(){ S.err = ''; S.after = P.profile ? null : 'daily'; S.screen = P.profile ? 'daily' : 'profile'; update(); },
-  boards(){ S.screen = 'boards'; S.err = ''; S.dayBack = 0; S.weekBack = 0; loadBoard(S.board); },
+  catchup(){ const cu = catchupInfo(); if (!cu || cu.used) return; S.err = ''; S.catchupDay = cu.day; S.screen = 'daily'; update(); },
+  daily(){ S.catchupDay = null; S.err = ''; S.after = P.profile ? null : 'daily'; S.screen = P.profile ? 'daily' : 'profile'; update(); },
+  boards(){ const cu = S.screen === 'game' && S.catchup && S.daily; S.screen = 'boards'; S.err = ''; S.dayBack = cu ? Math.round((dayUTC(ukDay()) - dayUTC(S.daily)) / 864e5) : 0; if (cu) S.board = 'today'; S.weekBack = 0; loadBoard(S.board); },
   navPrev(){ if (S.board === 'today') S.dayBack++; else S.weekBack++; loadBoard(S.board); },
   navNext(){ if (S.board === 'today') S.dayBack = Math.max(0, S.dayBack - 1); else S.weekBack = Math.max(0, S.weekBack - 1); loadBoard(S.board); },
   tab(el){ S.board = el.dataset.k; loadBoard(S.board); },
@@ -2753,14 +2795,19 @@ Object.assign(actions, {
   async signout(){ P.profile = null; P.todayDoc = null; P.loaded = false; S.screen = 'home'; update(); await P.auth.signOut(); },
   async startDaily(){
     if (!P.profile || P.busy) return;
-    const day = ukDay(), ref = scoreRef(day);
+    const cu = S.catchupDay ? catchupInfo() : null;
+    if (S.catchupDay && (!cu || cu.used || cu.day !== S.catchupDay)){ S.catchupDay = null; S.screen = 'home'; update(); return; }
+    const day = cu ? cu.day : ukDay(), ref = scoreRef(day);
     P.busy = true; S.err = ''; update();
     try{
       const s = await ref.get();
-      if (s.exists){ P.today = day; P.todayDoc = s.data(); P.busy = false; S.screen = 'home'; update(); return; }
+      if (s.exists){ if (cu) P.yDoc = s.data(); else { P.today = day; P.todayDoc = s.data(); } P.busy = false; S.catchupDay = null; S.screen = 'home'; update(); return; }
       await ref.set({name: P.profile.name, score: 0, correct: 0, done: false, at: TS()});
+      if (cu){ const wk = weekStart(ukDay()); await playerRef().update({catchupWeek: wk}); P.profile = {...P.profile, catchupWeek: wk}; }
     }catch(e){ P.busy = false; S.err = authErr(e); update(); return; }
-    P.today = day; P.todayDoc = {name: P.profile.name, score: 0, correct: 0, done: false}; P.busy = false;
+    const started = {name: P.profile.name, score: 0, correct: 0, done: false};
+    if (cu) P.yDoc = started; else { P.today = day; P.todayDoc = started; }
+    P.busy = false; S.catchup = !!cu; S.catchupDay = null;
     room = null; myP = {}; lastGame = null; lastKey = ''; S.solo = true; S.daily = day; S.code = 'DAILY';
     S.dailySent = false; S.dailyResult = null; S.quitArm = 0; S.screen = 'game'; S.joinAt = Date.now();
     const e = Date.now(), ids = dailyIds(day);

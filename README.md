@@ -5,6 +5,7 @@ A quick-fire multiple-choice trivia game with a British flavour. Same questions,
 ## Daily Quiz
 - 10 hard questions every day, always one from each category plus two extras
 - Everyone gets the same questions on the same (UK) day; one attempt only
+- Missed a day? Once a week (Sunday–Saturday) players can catch up on yesterday's quiz; it counts for that day and keeps their streak
 - Players create a name once; the device remembers them, and they can save to Google to carry their player to other devices
 - Leaderboards: Day, Week (Sunday–Saturday), All-time (total points) and Streaks (days in a row); step back through earlier days and weeks
 - The weekly winner is announced on the home screen every Sunday
