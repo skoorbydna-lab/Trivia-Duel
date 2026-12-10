@@ -2540,12 +2540,19 @@ async function loadProfile(){
 }
 
 // One catch-up a week (Sunday–Saturday): a player who missed yesterday's quiz can play it today.
+// Two catch-ups a week (Sunday–Saturday). Older players saved only catchupWeek, which counts as one.
+const CATCHUPS_PER_WEEK = 2;
+function catchupsUsed(){
+  const pr = P.profile || {};
+  return pr.catchupWeek === weekStart(ukDay()) ? (pr.catchupCount || 1) : 0;
+}
 // Missed days that can still be caught up: yesterday and the day before (newest first).
 function catchupInfo(){
   const t = ukDay();
   if (!P.loaded || !P.profile || !P.recent || P.today !== t) return null;
   const days = [prevDay(t), prevDay(prevDay(t))].filter(d => d >= FIRST_DAY && d in P.recent && !P.recent[d]);
-  return days.length ? {days, used: P.profile.catchupWeek === weekStart(t)} : null;
+  const usedCount = catchupsUsed();
+  return days.length ? {days, used: usedCount >= CATCHUPS_PER_WEEK, left: CATCHUPS_PER_WEEK - usedCount} : null;
 }
 const agoLabel = d => d === prevDay(ukDay()) ? 'yesterday' : '2 days ago';
 const weekdayOf = d => new Date(dayUTC(d)).toLocaleDateString('en-GB', {weekday: 'long', timeZone: 'UTC'});
@@ -2578,9 +2585,9 @@ function dailyCard(){
     ${btn}
     ${(() => { const cu = catchupInfo(); if (!cu) return '';
       const missed = cu.days.length > 1 ? 'the last two days' : cu.days[0] === prevDay(ukDay()) ? 'yesterday' : `${weekdayOf(cu.days[0])}`;
-      return cu.used ? `<p class="cuhint">↩︎ You missed ${esc(missed)}'s quiz, but you've already used this week's catch-up. You get a new one on Sunday.</p>`.replace("the last two days's quiz", "the last two days' quizzes")
+      return cu.used ? `<p class="cuhint">↩︎ You missed ${esc(missed)}'s quiz, but you've already used both of this week's catch-ups. You get two more on Sunday.</p>`.replace("the last two days's quiz", "the last two days' quizzes")
         : cu.days.map(d => `<button class="big ghost catchup" data-act="catchup" data-day="${d}">↩︎ Missed ${agoLabel(d) === 'yesterday' ? 'yesterday' : esc(weekdayOf(d))}? Play ${esc(weekdayOf(d))}'s quiz</button>`).join('')
-          + `<p class="cuhint">You can catch up on one missed day each week (Sunday–Saturday), from yesterday or the day before${cu.days.length > 1 ? ' — pick one' : ''}.</p>`; })()}
+          + `<p class="cuhint">You can catch up on 2 missed days each week (Sunday–Saturday), from yesterday or the day before. ${cu.left === 1 ? '1 catch-up left this week.' : '2 catch-ups left this week.'}</p>`; })()}
     ${pr && !P.google ? `<button class="savenudge" data-act="profile">⚠️ Your player is only saved in this browser. <u>Save to Google</u> so you never lose it.</button>` : ''}
     <div class="drow"><button class="link" data-act="profile">${pr ? `👤 ${esc(pr.name)}${streak ? ` · 🔥 ${streak}` : ''} · edit` : '👤 Create your player'}</button>
     ${td ? '' : `<button class="link" data-act="boards">🏆 Leaderboards</button>`}</div>
@@ -2626,7 +2633,7 @@ function renderDailyIntro(){
   const cu = S.catchupDay;
   return `<div class="top"><span class="chip">${cu ? '↩︎ Catch-up quiz' : '📅 Daily Quiz'}</span><button class="leave" data-act="home">Back</button></div>
   <div class="card center"><h2>${esc(prettyDay(cu || ukDay()))}</h2>
-    ${cu ? `<p class="note claim" style="text-align:left">This is <b>${esc(weekdayOf(cu))}'s</b> quiz, from ${agoLabel(cu)}. Your score counts for ${esc(weekdayOf(cu))} and fills that gap in your streak. It uses up your <b>one catch-up for this week</b>.</p>` : ''}
+    ${cu ? `<p class="note claim" style="text-align:left">This is <b>${esc(weekdayOf(cu))}'s</b> quiz, from ${agoLabel(cu)}. Your score counts for ${esc(weekdayOf(cu))} and fills that gap in your streak. It uses ${catchupsUsed() ? '<b>your last catch-up</b> for this week' : '<b>1 of your 2 catch-ups</b> this week'}.</p>` : ''}
     <p class="mut">10 hard questions from every topic · 20 seconds each · faster correct answers score more.</p>
     <p><b>You only get one attempt.</b> Quitting part-way through still uses it up.</p>
     <button class="big primary" data-act="startDaily" ${P.busy?'disabled':''}>${P.busy ? 'Getting ready…' : "I'm ready — start"}</button>
@@ -2815,7 +2822,7 @@ Object.assign(actions, {
       const s = await ref.get();
       if (s.exists){ if (cu) P.recent[day] = s.data(); else { P.today = day; P.todayDoc = s.data(); } P.busy = false; S.catchupDay = null; S.screen = 'home'; update(); return; }
       await ref.set({name: P.profile.name, score: 0, correct: 0, done: false, at: TS()});
-      if (cu){ const wk = weekStart(ukDay()); await playerRef().update({catchupWeek: wk}); P.profile = {...P.profile, catchupWeek: wk}; }
+      if (cu){ const wk = weekStart(ukDay()), n = catchupsUsed() + 1; await playerRef().update({catchupWeek: wk, catchupCount: n}); P.profile = {...P.profile, catchupWeek: wk, catchupCount: n}; }
     }catch(e){ P.busy = false; S.err = authErr(e); update(); return; }
     const started = {name: P.profile.name, score: 0, correct: 0, done: false};
     if (cu) P.recent[day] = started; else { P.today = day; P.todayDoc = started; }
