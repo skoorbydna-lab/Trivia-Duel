@@ -17,6 +17,12 @@ A quick-fire multiple-choice trivia game with a British flavour. Same questions,
 - Choose difficulty, category, 5–20 questions and 10–30 seconds per question
 - 500 points for a correct answer plus up to 500 more for speed
 
+## Name them all
+- A third game type: name as many as you can from a list (the Seven Dwarfs, Santa's reindeer, the planets, Henry VIII's wives and more), 12 lists in all
+- Type one at a time and press Enter; small spelling slips are accepted, and wrong guesses are shown crossed out
+- Up to 10 points a list for the share you find; the whole list scores 10 plus a 5-point bonus
+- Players see each other's running count while they type; the reveal shows every answer and how many people found it
+
 ## Closest Wins
 - A second game type in the lobby: 10 number questions, each with its own picture
 - Everyone types a guess and scores out of 10: the closer, the more
