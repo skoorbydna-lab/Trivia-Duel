@@ -17,4 +17,10 @@ A quick-fire multiple-choice trivia game with a British flavour. Same questions,
 - Choose difficulty, category, 5–20 questions and 10–30 seconds per question
 - 500 points for a correct answer plus up to 500 more for speed
 
+## Closest Wins
+- A second game type in the lobby: 10 number questions, each with its own picture
+- Everyone types a guess; the closest wins 1 point (ties share it), and the last question is worth double
+- One ★ golden guess per player scores triple if it wins; an exact guess earns a bonus point
+- The answer counts up on the reveal, with everyone's guesses and how far away they were
+
 Runs on Firebase (Firestore collections `trivia_rooms`, `trivia_players`, `trivia_daily`).

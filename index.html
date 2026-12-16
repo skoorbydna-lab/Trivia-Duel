@@ -102,6 +102,15 @@ h2{margin:0 0 10px;font-size:22px}
 .nav button{background:rgba(255,255,255,.12);color:#fff;padding:8px 14px;font-size:16px;border-radius:12px}
 .catchup{margin-top:10px;font-size:17px}
 .cuhint{font-size:13px;color:var(--mut);margin:6px 0 0;text-align:center}
+.cwpic{background:rgba(0,0,0,.25);border-radius:18px;padding:8px;margin:4px 0 12px;aspect-ratio:400/280;max-height:300px;display:flex;justify-content:center}
+.cwpic svg{height:100%;max-width:100%}
+.cwin input{letter-spacing:0;text-transform:none;font-size:22px}
+.cwgold{width:100%;background:rgba(255,210,63,.12);border:2px solid rgba(255,210,63,.45);color:#fff;font-size:16px;padding:10px}
+.cwgold.on{background:var(--acc);color:#1a0f3a}
+.cwans{text-align:center;margin:4px 0 6px}
+.cwans b{font-size:64px;line-height:1;color:var(--acc)}
+.cwans small{font-size:20px;color:var(--mut)}
+.cwans p{margin:8px 0 0;color:var(--mut)}
 @media (max-width:420px){.qtext{font-size:22px}.opt{font-size:17px;min-height:78px}.logo{font-size:38px}.code{font-size:46px}.settings{grid-template-columns:1fr}}
 </style>
 </head>
@@ -1984,6 +1993,63 @@ const LEVELS = {h:'Hard', s:'Standard', m:'Mixed'};
 const COLORS = ['#ff5d8f','#4cc9f0','#ffd23f','#7bd389','#b388ff','#ff9f43','#00d1b2','#ff8fab','#a0e7e5','#f4a261'];
 const REVEAL = 4500, COUNTDOWN = 3000;
 
+// ---------- Closest Wins: number questions, closest guess takes the points ----------
+const CW = (() => {
+  const gold='#ffd23f', red='#ff4d6d', wh='#fff8ef', pine='#2f9e63', dk='#1a0f3a', F='font-family="Fredoka" font-weight="700"';
+  let chess=''; for (let r=0;r<8;r++) for (let c=0;c<8;c++) chess += `<rect x="${80+c*30}" y="${20+r*30}" width="30" height="30" fill="${(r+c)%2?'#5a2a12':'#f3dfb8'}"/>`;
+  const bone = a => `<g transform="rotate(${a} 200 140)"><rect x="110" y="128" width="180" height="24" rx="12"/><circle cx="110" cy="128" r="20"/><circle cx="110" cy="152" r="20"/><circle cx="290" cy="128" r="20"/><circle cx="290" cy="152" r="20"/></g>`;
+  const svg = s => `<svg viewBox="0 0 400 280" role="img" aria-hidden="true">${s}</svg>`;
+  return [
+  {q:'How many minutes are there in December?', a:44640, u:'minutes', n:'31 days × 24 hours × 60 minutes', p:svg(`<rect x="40" y="40" width="170" height="190" rx="16" fill="${wh}"/><rect x="40" y="40" width="170" height="54" rx="16" fill="${red}"/><rect x="40" y="76" width="170" height="18" fill="${red}"/>
+<text x="125" y="80" text-anchor="middle" ${F} font-size="34" fill="${wh}">DEC</text><text x="125" y="190" text-anchor="middle" ${F} font-size="96" fill="${dk}">31</text>
+<circle cx="285" cy="150" r="82" fill="${gold}"/><circle cx="285" cy="150" r="68" fill="${wh}"/>${[...Array(12)].map((_,i)=>{const t=i*Math.PI/6;return `<circle cx="${285+58*Math.sin(t)}" cy="${150-58*Math.cos(t)}" r="4" fill="${dk}"/>`}).join('')}
+<line x1="285" y1="150" x2="285" y2="102" stroke="${dk}" stroke-width="7" stroke-linecap="round"/><line x1="285" y1="150" x2="318" y2="170" stroke="${red}" stroke-width="5" stroke-linecap="round"/><circle cx="285" cy="150" r="7" fill="${dk}"/>`)},
+  {q:'How many keys are there on a standard piano?', a:88, u:'keys', n:'52 white and 36 black', p:svg(`<rect x="20" y="60" width="360" height="170" rx="14" fill="#0d0620"/>
+${[...Array(14)].map((_,i)=>`<rect x="${32+i*24.7}" y="74" width="23" height="144" rx="3" fill="${wh}"/>`).join('')}${[0,1,3,4,5,7,8,10,11,12].map(i=>`<rect x="${49+i*24.7}" y="74" width="15" height="88" rx="2" fill="#111"/>`).join('')}
+<path d="M300 20 v34 M300 20 l26 -6 v30" stroke="${gold}" stroke-width="5" fill="none"/><circle cx="292" cy="54" r="10" fill="${gold}"/><circle cx="318" cy="46" r="10" fill="${gold}"/>`)},
+  {q:'How many bones are there in an adult human body?', a:206, u:'bones', n:'Babies are born with around 300 – some fuse together as we grow', p:svg(`<g fill="${wh}">${bone(-25)}${bone(25)}</g><text x="200" y="262" text-anchor="middle" ${F} font-size="26" fill="${gold}">every single one of them</text>`)},
+  {q:'In “The Twelve Days of Christmas”, how many gifts are given in total?', a:364, u:'gifts', n:'One for nearly every day of the year!', p:svg(`<rect x="60" y="130" width="130" height="110" rx="8" fill="${pine}"/><rect x="118" y="130" width="14" height="110" fill="${gold}"/><rect x="60" y="178" width="130" height="14" fill="${gold}"/>
+<rect x="205" y="150" width="140" height="90" rx="8" fill="${wh}"/><rect x="268" y="150" width="14" height="90" fill="${red}"/>
+<rect x="110" y="40" width="150" height="90" rx="8" fill="${gold}"/><rect x="178" y="40" width="14" height="90" fill="${red}"/><rect x="110" y="78" width="150" height="14" fill="${red}"/>
+<path d="M185 40 c-30 -30 -50 0 0 0 c30 -30 50 0 0 0" stroke="${red}" stroke-width="8" fill="none"/><text x="275" y="212" text-anchor="middle" ${F} font-size="46" fill="${dk}">12</text>`)},
+  {q:'How tall is the Elizabeth Tower – home of Big Ben – in metres?', a:96, u:'metres', n:'Big Ben is actually the name of the bell inside', p:svg(`<rect x="0" y="240" width="400" height="40" fill="#0d0620"/>
+<rect x="160" y="110" width="80" height="140" fill="#d8b46a"/>${[0,1,2,3].map(i=>`<rect x="${170+i*17}" y="170" width="9" height="70" fill="#a8843f"/>`).join('')}
+<rect x="152" y="60" width="96" height="60" fill="#e6c57d"/><circle cx="200" cy="90" r="24" fill="${wh}" stroke="${gold}" stroke-width="4"/><line x1="200" y1="90" x2="200" y2="74" stroke="${dk}" stroke-width="3"/><line x1="200" y1="90" x2="211" y2="95" stroke="${dk}" stroke-width="3"/>
+<path d="M152 60 L200 8 L248 60 Z" fill="#4f5b5e"/><line x1="300" y1="250" x2="300" y2="8" stroke="${gold}" stroke-width="3" stroke-dasharray="6 6"/><text x="312" y="135" ${F} font-size="40" fill="${gold}">?</text>`)},
+  {q:'In what year was the first Christmas card sent?', a:1843, u:'', n:'Sent in London – the idea took off from there', p:svg(`<rect x="50" y="90" width="300" height="160" rx="10" fill="#f3dfb8"/><path d="M50 90 L200 180 L350 90" fill="none" stroke="#c7a873" stroke-width="5"/>
+<g transform="rotate(-8 190 100)"><rect x="110" y="22" width="170" height="150" rx="8" fill="${wh}"/><circle cx="180" cy="80" r="11" fill="${red}"/><circle cx="198" cy="74" r="11" fill="${red}"/><circle cx="192" cy="94" r="11" fill="${red}"/>
+<path d="M150 70 q30 -30 30 10 q-30 20 -30 -10z M240 70 q-30 -30 -30 10 q30 20 30 -10z" fill="${pine}"/><text x="195" y="145" text-anchor="middle" ${F} font-size="22" fill="${dk}">Merry Christmas</text></g>
+<rect x="282" y="190" width="48" height="50" rx="4" fill="${red}" stroke="${wh}" stroke-width="3" stroke-dasharray="4 3"/><text x="306" y="222" text-anchor="middle" ${F} font-size="22" fill="${wh}">?</text>`)},
+  {q:'How tall is Mount Everest, in metres?', a:8849, u:'metres', n:'The height agreed by Nepal and China in 2020', p:svg(`<circle cx="330" cy="60" r="30" fill="${gold}"/>
+<path d="M0 250 L120 120 L170 170 L240 40 L400 250 Z" fill="#6b7a88"/><path d="M240 40 L210 96 L228 88 L242 104 L258 86 L272 98 Z" fill="${wh}"/><path d="M120 120 L100 142 L118 136 L134 146 Z" fill="${wh}"/>
+<line x1="240" y1="40" x2="240" y2="8" stroke="${wh}" stroke-width="3"/><path d="M240 8 h26 l-6 8 l6 8 h-26z" fill="${red}"/><rect x="0" y="250" width="400" height="30" fill="#0d0620"/>`)},
+  {q:'On average, how far away is the Moon, in kilometres?', a:384400, u:'km', n:'You could fit every planet in the solar system in the gap', p:svg(`<rect width="400" height="280" rx="14" fill="#0d0620"/>
+${[[30,30],[90,240],[160,40],[210,250],[300,30],[370,200],[250,120],[60,140]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="${wh}"/>`).join('')}
+<circle cx="80" cy="150" r="56" fill="#2e79b8"/><path d="M50 120 q20 -10 30 10 q-5 20 -25 15z M90 160 q25 -10 35 10 q-10 25 -30 10z" fill="${pine}"/>
+<circle cx="330" cy="120" r="30" fill="#d9d4c8"/><circle cx="320" cy="112" r="6" fill="#b5afa2"/><circle cx="340" cy="132" r="4" fill="#b5afa2"/>
+<path d="M140 140 Q230 70 296 115" fill="none" stroke="${gold}" stroke-width="4" stroke-dasharray="8 8"/><text x="220" y="210" text-anchor="middle" ${F} font-size="34" fill="${gold}">? km</text>`)},
+  {q:'In what year was the board game Monopoly first published?', a:1935, u:'', n:'Its roots go back to a 1904 game called The Landlord’s Game', p:svg(`<rect x="80" y="20" width="240" height="240" rx="10" fill="#d8ecd6"/><rect x="120" y="60" width="160" height="160" fill="#eaf5e7"/>
+${[...Array(6)].map((_,i)=>`<rect x="${80+i*40}" y="20" width="40" height="40" fill="none" stroke="#3a5a3e" stroke-width="2"/><rect x="${80+i*40}" y="220" width="40" height="40" fill="none" stroke="#3a5a3e" stroke-width="2"/><rect x="80" y="${20+i*40}" width="40" height="40" fill="none" stroke="#3a5a3e" stroke-width="2"/><rect x="280" y="${20+i*40}" width="40" height="40" fill="none" stroke="#3a5a3e" stroke-width="2"/>`).join('')}
+${[[120,red],[160,red],[200,gold],[240,'#2e79b8']].map(([x,c])=>`<rect x="${x}" y="20" width="40" height="10" fill="${c}"/>`).join('')}
+<g transform="rotate(-12 170 140)"><rect x="140" y="110" width="56" height="56" rx="10" fill="${wh}" stroke="${dk}" stroke-width="2"/>${[[154,124],[182,152],[168,138]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${dk}"/>`).join('')}</g>
+<g transform="rotate(14 240 150)"><rect x="210" y="124" width="56" height="56" rx="10" fill="${wh}" stroke="${dk}" stroke-width="2"/>${[[224,138],[252,138],[224,166],[252,166]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${dk}"/>`).join('')}</g>
+<path d="M226 92 l14 -12 l14 12 v14 h-28z" fill="${pine}"/>`)},
+  {q:'How many squares – of every size – are there on a chessboard?', a:204, u:'squares', x2:1, n:'64 + 49 + 36 + 25 + 16 + 9 + 4 + 1 – add up the square numbers!', p:svg(`<rect x="72" y="12" width="256" height="256" rx="8" fill="#2b1206"/>${chess}
+<rect x="110" y="50" width="90" height="90" fill="none" stroke="${gold}" stroke-width="5" rx="3"/><rect x="200" y="140" width="60" height="60" fill="none" stroke="${red}" stroke-width="5" rx="3"/><text x="155" y="105" text-anchor="middle" ${F} font-size="40" fill="${gold}">?</text>`)}
+  ];
+})();
+const cwFmt = (q, n) => q.u === '' ? String(n) : Number(n).toLocaleString('en-GB');
+function cwGold(p, g, i){ const a = p.presence && p.presence.ans; return !!(a && a.e === g.e && a.gd === i); }
+// Who wins question i: closest guess (ties share). 1 point, 2 on the final; golden guess ×3; exact guess +1.
+function cwAward(g, pl, i){
+  const q = CW[g.q[i]], ds = [], m = new Map();
+  pl.forEach(p => { const a = answerOf(p, g, i); if (a && Number.isFinite(+a[0])) ds.push([p, Math.abs(+a[0] - q.a)]); });
+  if (!ds.length) return m;
+  const best = Math.min(...ds.map(d => d[1]));
+  ds.forEach(([p, d]) => { if (d === best){ let pt = q.x2 ? 2 : 1; if (cwGold(p, g, i)) pt *= 3; if (d === 0) pt += 1; m.set(p.peer, pt); } });
+  return m;
+}
+
 // ---------- State ----------
 const S = {screen:'home', name:load('td_name')||'', code:'', solo:false, err:'', joinAt:0, mp:'loading'};
 let lobby = null, room = null, myP = {}, myPeer = null;
@@ -2066,7 +2132,7 @@ function hostOf(ps){
   hs.sort((a,b) => (a.presence.hs||0) - (b.presence.hs||0) || (a.peer < b.peer ? -1 : 1));
   return hs[0] || null;
 }
-function validGame(g){ return g && Array.isArray(g.q) && typeof g.ph === 'string' && g.q.every(i => Number.isInteger(i) && i>=0 && i<Q.length); }
+function validGame(g){ const L = g && g.m === 'cw' ? CW.length : Q.length; return g && Array.isArray(g.q) && typeof g.ph === 'string' && g.q.every(i => Number.isInteger(i) && i>=0 && i<L); }
 function derive(){
   const ps = peers(), pl = players(ps), h = hostOf(ps);
   let g = h && validGame(h.presence.g) ? h.presence.g : null;
@@ -2086,6 +2152,14 @@ function points(a, d){
 }
 function standings(g, pl){
   const upto = g.ph === 'o' ? g.q.length : g.ph === 'r' ? g.qi + 1 : g.qi;
+  if (g.m === 'cw'){
+    const aw = []; for (let i=0;i<upto;i++) aw.push(cwAward(g, pl, i));
+    return pl.map(p => {
+      let s = 0, c = 0, last = 0;
+      aw.forEach((m, i) => { const pt = m.get(p.peer) || 0; s += pt; if (pt) c++; if (i === g.qi) last = pt; });
+      return {p, s, c, last};
+    }).sort((a,b) => b.s - a.s);
+  }
   return pl.map(p => {
     let s = 0, c = 0, last = 0;
     for (let i=0;i<upto;i++){ const pt = points(answerOf(p,g,i), g.d); s += pt; if (pt) c++; if (i === g.qi) last = pt; }
@@ -2116,6 +2190,9 @@ function render(d){
   if (g.ph === 'l') return head + renderLobby(g, pl, amHost);
   if (g.ph === 'c' && S.daily) return head + `<div class="card center"><h2>${S.catchup ? esc(weekdayOf(S.daily)) + "'s quiz (catch-up)" : "Today's Daily Quiz"}</h2><p class="mut">${g.q.length} hard questions · mixed topics · ${g.d}s each</p>
       <div class="count" id="tnum">3</div><p class="mut">One attempt only — good luck, ${esc(P.profile ? P.profile.name : '')}!</p></div>`;
+  if (g.ph === 'c' && g.m === 'cw') return head + `<div class="card center"><h2>🎯 Closest Wins!</h2><p class="mut">${g.q.length} number questions · ${g.d}s each</p>
+      <div class="count" id="tnum">3</div><p class="mut">Type a number — the closest guess takes the points.</p></div>`;
+  if (g.ph === 'q' || g.ph === 'r') if (g.m === 'cw') return head + renderCW(g, pl);
   if (g.ph === 'c') return head + `<div class="card center"><h2>Get ready!</h2><p class="mut">${g.q.length} questions · ${esc(LEVELS[g.lv]||'Mixed')} · ${esc(g.cat)} · ${g.d}s each</p>
       <div class="count" id="tnum">3</div><p class="mut">Faster correct answers score more points.</p></div>`;
   if (g.ph === 'q' || g.ph === 'r') return head + renderQuestion(g, pl);
@@ -2147,10 +2224,13 @@ function renderLobby(g, pl, amHost){
     <h2 style="margin-top:18px">Players (${pl.length})</h2>
     <div class="players">${pl.map(p=>`<span class="pl">${avatar(p)}${esc(p.presence.name)}${p.presence.host?' 👑':''}${isMeP(p)?'<span class="you">you</span>':''}</span>`).join('')}</div>
     <div class="settings">
+      <label style="grid-column:1/-1">Game type${sel('m', [['mc','Multiple choice'],['cw','🎯 Closest Wins (guess the number)']], g.m || 'mc')}</label>
+      ${g.m === 'cw' ? `<label>Time each${sel('d', [[20,'20 s'],[30,'30 s'],[45,'45 s'],[60,'60 s']], g.d)}</label>
+      <div class="note" style="grid-column:1/-1;margin:0">10 number questions with pictures. Everyone types a guess; the closest wins 1 point (the last question is worth double). Each player has one <b>★ golden guess</b> that scores triple if it wins, and an exact guess earns a bonus point.</div>` : `
       <label>Difficulty${sel('lv', [['h','Hard'],['s','Standard'],['m','Mixed']], g.lv || 'm')}</label>
       <label>Category${sel('cat', [['Mixed','Mixed'], ...CATS.map(c=>[c,c])], g.cat)}</label>
       <label>Questions${sel('n', [[5,'5'],[10,'10'],[15,'15'],[20,'20']], g.n)}</label>
-      <label>Time each${sel('d', [[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']], g.d)}</label>
+      <label>Time each${sel('d', [[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']], g.d)}</label>`}
     </div>
     ${amHost ? `<button class="big primary" data-act="start">Start game</button>` : `<p class="status mut">Waiting for the host to start…</p>`}
   </div>`;
@@ -2182,6 +2262,30 @@ function renderQuestion(g, pl){
     <div class="opts ${cls}" id="opts">${btns}</div>${below}`;
 }
 
+function renderCW(g, pl){
+  const q = CW[g.q[g.qi]], me = pl.find(isMeP), mine = me ? answerOf(me, g, g.qi) : null, reveal = g.ph === 'r';
+  const unit = q.u ? ` <small>${esc(q.u)}</small>` : '';
+  const head = `<div class="top" style="margin-bottom:4px"><span class="chip">Q${g.qi+1} of ${g.q.length}</span><span class="chip">🎯 Closest Wins${q.x2 ? ' · worth double!' : ''}</span><span class="tnum" id="tnum"></span></div>
+    <div class="timer"><i id="tbar"></i></div><div class="cwpic">${q.p}</div><div class="qtext" style="min-height:0">${esc(q.q)}</div>`;
+  if (!reveal){
+    let mid;
+    if (mine) mid = `<div class="result good">Locked in: ${esc(cwFmt(q, mine[0]))}${cwGold(me, g, g.qi) ? ' ★' : ''}</div>`;
+    else {
+      const used = myP.ans && myP.ans.e === g.e && Number.isInteger(myP.ans.gd);
+      mid = `<div class="row cwin"><input id="cwg" inputmode="decimal" autocomplete="off" placeholder="Your guess${q.u ? ' (' + esc(q.u) + ')' : ''}" value="${esc(S.cwDraft || '')}"><button class="primary" data-act="cwsub">Lock in</button></div>
+        <button class="cwgold ${S.cwGold ? 'on' : ''}" data-act="cwgold" ${used ? 'disabled' : ''}>${used ? '★ Golden guess already used' : S.cwGold ? '★ Golden guess ON — triple if you win!' : '☆ Use my golden guess here'}</button>`;
+    }
+    const answered = pl.filter(p => answerOf(p, g, g.qi)).length;
+    return head + mid + `<p class="status"><span class="mut">${answered} of ${pl.length} locked in</span></p>
+      <div class="players" style="justify-content:center">${pl.map(p=>`<span class="pl ${answerOf(p,g,g.qi)?'done':''}">${avatar(p)}${esc(p.presence.name)}${answerOf(p,g,g.qi)?' <span class="tick">✓</span>':''}</span>`).join('')}</div>`;
+  }
+  const aw = cwAward(g, pl, g.qi);
+  const rows = pl.map(p => ({p, a: answerOf(p, g, g.qi)})).map(r => ({...r, d: r.a ? Math.abs(+r.a[0] - q.a) : Infinity})).sort((x,y) => x.d - y.d);
+  return head + `<div class="cwans"><b id="cwa" data-a="${q.a}">${esc(cwFmt(q, q.a))}</b>${unit}<p>${esc(q.n)}</p></div>
+    <div class="board">${rows.map(r => { const pt = aw.get(r.p.peer); return `<div class="br ${isMeP(r.p)?'me':''}">${avatar(r.p)}<span class="nm">${esc(r.p.presence.name)}${cwGold(r.p, g, g.qi) ? ' ★' : ''}<small>${r.a ? 'Guessed ' + esc(cwFmt(q, r.a[0])) + (r.d ? ' · ' + esc(cwFmt(q, r.d)) + ' away' : ' · spot on!') : 'No guess'}</small></span><span class="sc" style="color:${pt ? 'var(--good)' : 'var(--mut)'}">${pt ? '+' + pt : '–'}</span></div>`; }).join('')}</div>
+    <h2 style="margin:18px 0 0;font-size:18px">Running totals</h2>${board(g, pl, false)}`;
+}
+
 function board(g, pl, showDelta){
   const st = standings(g, pl), medals = ['🥇','🥈','🥉'];
   return `<div class="board">${st.map((r,i)=>`<div class="br ${isMeP(r.p)?'me':''}"><span class="rk">${g.ph==='o'&&i<3?medals[i]:i+1}</span>${avatar(r.p)}<span class="nm">${esc(r.p.presence.name)}${isMeP(r.p)?'<span class="you">you</span>':''}</span>
@@ -2195,7 +2299,7 @@ function renderOver(g, pl, amHost){
   let headline = 'Game over!';
   if (top) headline = st.length === 1 ? `You scored ${top.s}!` : tie ? "It's a tie! 🤝" : `🏆 ${esc(top.p.presence.name)} wins!`;
   return `<div class="card"><div class="win">${headline}</div>
-    <p class="center mut" style="margin:0">${g.q.length} questions · ${esc(LEVELS[g.lv]||'Mixed')} · ${esc(g.cat)}</p>
+    <p class="center mut" style="margin:0">${g.m === 'cw' ? `🎯 Closest Wins · ${g.q.length} questions · closest guess wins` : `${g.q.length} questions · ${esc(LEVELS[g.lv]||'Mixed')} · ${esc(g.cat)}`}</p>
     ${board(g, pl, false)}
     <div class="btns">${amHost ? `<button class="big primary" data-act="again">Play again</button>` : `<p class="status mut">Waiting for the host to start another round…</p>`}
     <button class="big ghost" data-act="leave">Leave game</button></div></div>`;
@@ -2207,19 +2311,23 @@ function update(){
     if (d.g){
       lastGame = d.g;
       const key = d.g.e + '|' + d.g.ph + '|' + d.g.qi;
-      if (key !== lastKey){ lastKey = key; phaseStart = Date.now(); }
+      if (key !== lastKey){ lastKey = key; phaseStart = Date.now(); S.cwDraft = ''; S.cwGold = false; }
     }
     // Two hosts? The earliest keeps it; the other steps down.
     if (myP.host && d.h && !isMeP(d.h)){ myP.host = false; setP({host:null, hs:null, g:null}); return; }
   }
   const html = render(d);
-  if (html !== lastHtml){ lastHtml = html; app.innerHTML = html; }
+  if (html !== lastHtml){
+    const ae = document.activeElement, keep = ae && ae.id === 'cwg';
+    lastHtml = html; app.innerHTML = html;
+    if (keep){ const b = document.getElementById('cwg'); if (b){ b.focus(); const L = b.value.length; try{ b.setSelectionRange(L, L); }catch(e){} } }
+  }
   tickVisuals(d);
 }
 
 function tickVisuals(d){
   const g = d.g; if (!g) return;
-  const total = g.ph === 'q' ? g.d*1000 : g.ph === 'c' ? COUNTDOWN : g.ph === 'r' ? revealMs() : 0;
+  const total = g.ph === 'q' ? g.d*1000 : g.ph === 'c' ? COUNTDOWN : g.ph === 'r' ? revealMs(g) : 0;
   const left = Math.max(0, total - (Date.now() - phaseStart));
   const bar = document.getElementById('tbar');
   if (bar) bar.style.width = (g.ph === 'q' && total ? left/total*100 : 0) + '%';
@@ -2227,6 +2335,13 @@ function tickVisuals(d){
   if (tn) tn.textContent = g.ph === 'r' ? '' : Math.max(g.ph==='c'?1:0, Math.ceil(left/1000));
   const opts = document.getElementById('opts');
   if (opts && g.ph === 'q') opts.classList.toggle('timeup', left <= 0);
+  const ca = document.getElementById('cwa');
+  if (ca && g.ph === 'r' && g.m === 'cw' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const k = Math.min(1, (Date.now() - phaseStart) / 1800), e = 1 - (1-k)**3;
+    ca.textContent = cwFmt(CW[g.q[g.qi]], Math.round(+ca.dataset.a * e));
+  }
+  const cin = document.getElementById('cwg');
+  if (cin && g.ph === 'q') cin.disabled = left <= 0;
 }
 
 // ---------- Host game loop ----------
@@ -2243,7 +2358,7 @@ function tick(){
     else if (g.ph === 'q'){
       const all = d.pl.length > 0 && d.pl.every(p => answerOf(p, g, g.qi));
       if (el >= g.d*1000 + 400 || (all && el >= 900)) setG({ph:'r'});
-    } else if (g.ph === 'r' && el >= revealMs()){
+    } else if (g.ph === 'r' && el >= revealMs(g)){
       if (g.qi + 1 < g.q.length) setG({ph:'q', qi:g.qi+1}); else setG({ph:'o'});
     }
   }
@@ -2369,6 +2484,7 @@ const actions = {
   },
   start(){
     const g = myP.g; if (!g) return;
+    if (g.m === 'cw'){ const e = Date.now(); setP({g:{...g, e, ph:'c', qi:0, q:CW.map((_,i)=>i)}, ans:{e, a:{}}}); return; }
     let pool = Q.map((q,i)=>i).filter(i => Q[i].lv === 's' || Q[i].lv === 'h'); if (g.cat !== 'Mixed') pool = pool.filter(i => Q[i].c === g.cat);
     const lv = g.lv || 'm'; if (lv !== 'm') pool = pool.filter(i => Q[i].lv === lv);
     // Avoid repeats: this device remembers which questions it has already used.
@@ -2386,6 +2502,19 @@ const actions = {
     setP({g:{...g, e, ph:'c', qi:0, q:ids}, ans:{e, a:{}}});
   },
   again(){ setG({ph:'l', qi:0}); },
+  cwgold(){ S.cwGold = !S.cwGold; update(); },
+  cwsub(){
+    const g = derive().g; if (!g || g.ph !== 'q' || g.m !== 'cw') return;
+    if (Date.now() - phaseStart > g.d*1000) return;
+    const v = parseFloat(String(S.cwDraft || '').replace(/[,\s£$]/g, ''));
+    if (!Number.isFinite(v)){ const b = document.getElementById('cwg'); if (b){ b.focus(); b.placeholder = 'Type a number first'; } return; }
+    let ans = myP.ans; if (!ans || ans.e !== g.e) ans = {e:g.e, a:{}};
+    if (ans.a[g.qi]) return;
+    const nx = {e:g.e, a:{...ans.a, [g.qi]:[v, Date.now() - phaseStart]}};
+    if (Number.isInteger(ans.gd)) nx.gd = ans.gd; else if (S.cwGold) nx.gd = g.qi;
+    S.cwGold = false; S.cwDraft = '';
+    setP({ans: nx});
+  },
   ans(el){
     const g = derive().g; if (!g || g.ph !== 'q') return;
     if (Date.now() - phaseStart > g.d*1000) return;
@@ -2448,7 +2577,7 @@ function dailyIdsV1(day){
   for (const k of extras(di)) picks.push(dailyPick(k, used[k]++));
   return seededShuffle(picks, hashStr('td-order|' + day));
 }
-function revealMs(){ return S.daily ? 3000 : REVEAL; }
+function revealMs(g){ return S.daily ? 3000 : g && g.m === 'cw' ? 9000 : REVEAL; }
 
 // Weekly leaderboard: daily points added up Sunday–Saturday (UK). The winner of the
 // week just finished is announced on the home screen every Sunday.
@@ -2842,17 +2971,20 @@ app.addEventListener('click', e => {
 app.addEventListener('input', e => {
   if (e.target.id === 'nm') S.name = e.target.value;
   if (e.target.id === 'pnm'){ S.pname = e.target.value; if (S.claim && nameKey(S.claim) !== nameKey(S.pname)){ S.claim = null; update(); const b = document.getElementById('pnm'); if (b){ b.focus(); b.setSelectionRange(b.value.length, b.value.length); } } }
+  if (e.target.id === 'cwg') S.cwDraft = e.target.value;
   if (e.target.id === 'cd'){ e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g,''); S.code = e.target.value; }
 });
 app.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'cd') actions.join();
+  if (e.target.id === 'cwg') actions.cwsub();
   if (e.target.id === 'pnm') actions.saveName();
   if (e.target.id === 'nm' && S.mp === 'ok') actions.create();
 });
 app.addEventListener('change', e => {
   const k = e.target.dataset && e.target.dataset.set; if (!k || !myP.g) return;
-  const v = (k === 'cat' || k === 'lv') ? e.target.value : parseInt(e.target.value, 10);
+  const v = (k === 'cat' || k === 'lv' || k === 'm') ? e.target.value : parseInt(e.target.value, 10);
+  if (k === 'm'){ setG({m: v, d: v === 'cw' ? 30 : 15}); return; }
   setG({[k]: v});
 });
 
