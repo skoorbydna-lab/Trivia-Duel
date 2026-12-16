@@ -2046,59 +2046,77 @@ ${[[120,red],[160,red],[200,gold],[240,'#2e79b8']].map(([x,c])=>`<rect x="${x}" 
 })();
 // ---------- Name them all: type as many items from a list as you can ----------
 // Each item is 'Display name|other accepted answer|…'. Spaces and punctuation are ignored and close misspellings are allowed.
-// Lists tagged fb are football clubs (the 92 for 2026–27); a game uses at most two of those.
+// Categories: F Football, G General knowledge, M Maths & Science, T TV, Film & Music. A Mixed game uses at most three football lists.
+const LS_CATS = [['mix','Mixed'],['F','Football'],['G','General knowledge'],['M','Maths & Science'],['T','TV, Film & Music']];
 const LS = (() => {
   const pic = (emo, n, c) => `<svg viewBox="0 0 400 280" role="img" aria-hidden="true"><circle cx="200" cy="130" r="105" fill="${c}" opacity=".9"/><text x="200" y="168" text-anchor="middle" font-size="110">${emo}</text>
 <rect x="125" y="222" width="150" height="44" rx="22" fill="#ffd23f"/><text x="200" y="252" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="24" fill="#1a0f3a">${n} to find</text></svg>`;
   const fb = l => `Name the ${'Premier League and Football League'} clubs beginning with ${l} (2026–27 season)`;
   const L = [
-    ['Name the Seven Dwarfs (from the Disney film)', '⛏️', '#7bd389', 'Doc|Grumpy|Happy|Sleepy|Bashful|Sneezy|Dopey'],
-    ["Name Santa's reindeer – Rudolph counts too!", '🦌', '#ff5d8f', 'Dasher|Dancer|Prancer|Vixen|Comet|Cupid|Donner,Donder|Blitzen,Blixem|Rudolph,Rudolf'],
-    ['Name the eight planets of the solar system', '🪐', '#4cc9f0', 'Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune'],
-    ['Name the seven colours of the rainbow', '🌈', '#b388ff', 'Red|Orange|Yellow|Green|Blue|Indigo|Violet,Purple'],
-    ['Name the four countries of the United Kingdom', '🏰', '#4cc9f0', 'England|Scotland|Wales|Northern Ireland,N Ireland,NI,Ulster'],
-    ['Name the four Teletubbies', '📺', '#ff9f43', 'Tinky Winky,Tinky|Dipsy|Laa-Laa,Lala,Laa|Po'],
-    ['Name the four Beatles', '🎸', '#ffd23f', 'John Lennon,John,Lennon|Paul McCartney,Paul,McCartney|George Harrison,George,Harrison|Ringo Starr,Ringo,Starr'],
-    ['Name the seven continents', '🌍', '#7bd389', 'Africa|Antarctica|Asia|Australia,Oceania,Australasia|Europe|North America|South America'],
-    ['Name the five Spice Girls (by their Spice names)', '🎤', '#ff5d8f', 'Scary|Sporty|Baby|Ginger|Posh'],
-    ['Name the six wives of Henry VIII', '👑', '#ffd23f', 'Catherine of Aragon,Aragon|Anne Boleyn,Boleyn|Jane Seymour,Seymour|Anne of Cleves,Cleves|Catherine Howard,Howard|Catherine Parr,Parr'],
-    ['Name the four houses of Hogwarts', '🧙', '#b388ff', 'Gryffindor|Hufflepuff|Ravenclaw|Slytherin'],
-    ["Name the world's five oceans", '🌊', '#4cc9f0', 'Pacific|Atlantic|Indian|Arctic|Southern,Antarctic'],
+    ['Name the Seven Dwarfs (from the Disney film)', '⛏️', '#7bd389', 'Doc|Grumpy|Happy|Sleepy|Bashful|Sneezy|Dopey', 'T'],
+    ["Name Santa's reindeer – Rudolph counts too!", '🦌', '#ff5d8f', 'Dasher|Dancer|Prancer|Vixen|Comet|Cupid|Donner,Donder|Blitzen,Blixem|Rudolph,Rudolf', 'G'],
+    ['Name the eight planets of the solar system', '🪐', '#4cc9f0', 'Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune', 'M'],
+    ['Name the seven colours of the rainbow', '🌈', '#b388ff', 'Red|Orange|Yellow|Green|Blue|Indigo|Violet,Purple', 'M'],
+    ['Name the four countries of the United Kingdom', '🏰', '#4cc9f0', 'England|Scotland|Wales|Northern Ireland,N Ireland,NI,Ulster', 'G'],
+    ['Name the four Teletubbies', '📺', '#ff9f43', 'Tinky Winky,Tinky|Dipsy|Laa-Laa,Lala,Laa|Po', 'T'],
+    ['Name the four Beatles', '🎸', '#ffd23f', 'John Lennon,John,Lennon|Paul McCartney,Paul,McCartney|George Harrison,George,Harrison|Ringo Starr,Ringo,Starr', 'T'],
+    ['Name the seven continents', '🌍', '#7bd389', 'Africa|Antarctica|Asia|Australia,Oceania,Australasia|Europe|North America|South America', 'G'],
+    ['Name the five Spice Girls (by their Spice names)', '🎤', '#ff5d8f', 'Scary|Sporty|Baby|Ginger|Posh', 'T'],
+    ['Name the six wives of Henry VIII', '👑', '#ffd23f', 'Catherine of Aragon,Aragon|Anne Boleyn,Boleyn|Jane Seymour,Seymour|Anne of Cleves,Cleves|Catherine Howard,Howard|Catherine Parr,Parr', 'G'],
+    ['Name the four houses of Hogwarts', '🧙', '#b388ff', 'Gryffindor|Hufflepuff|Ravenclaw|Slytherin', 'T'],
+    ["Name the world's five oceans", '🌊', '#4cc9f0', 'Pacific|Atlantic|Indian|Arctic|Southern,Antarctic', 'G'],
     // New lists
-    ['Name the months that have 31 days', '📅', '#ff5d8f', 'January,Jan|March,Mar|May|July,Jul|August,Aug|October,Oct|December,Dec'],
-    ['Name the prime numbers below 30', '🔢', '#4cc9f0', '2,Two|3,Three|5,Five|7,Seven|11,Eleven|13,Thirteen|17,Seventeen|19,Nineteen|23,Twenty three|29,Twenty nine'],
-    ['Name the five Platonic solids', '🎲', '#b388ff', 'Tetrahedron|Cube,Hexahedron|Octahedron|Dodecahedron|Icosahedron'],
-    ['Name the six different chess pieces', '♟️', '#ffd23f', 'King|Queen|Rook,Castle|Bishop|Knight,Horse|Pawn'],
-    ['Name the colours of the snooker balls', '🎱', '#7bd389', 'Red|Yellow|Green|Brown|Blue|Pink|Black'],
-    ['Name the five colours of the Olympic rings', '⭕', '#4cc9f0', 'Blue|Yellow|Black|Green|Red'],
-    ['Name the 11 London Underground lines', '🚇', '#ff5d8f', 'Bakerloo|Central|Circle|District|Hammersmith & City,Hammersmith and City,Hammersmith|Jubilee|Metropolitan|Northern|Piccadilly|Victoria|Waterloo & City,Waterloo and City,Waterloo'],
-    ['Name the 12 signs of the zodiac', '♈', '#b388ff', 'Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces'],
-    ['Name the six noble gases that occur in nature', '🎈', '#4cc9f0', 'Helium|Neon|Argon|Krypton|Xenon|Radon'],
-    ['Name the countries that border mainland France', '🇫🇷', '#4cc9f0', 'Belgium|Luxembourg|Germany|Switzerland|Italy|Monaco|Spain|Andorra'],
-    ['Name the Seven Wonders of the Ancient World', '🏛️', '#ffd23f', 'Great Pyramid of Giza,Pyramid,Pyramids,Great Pyramid,Giza|Hanging Gardens of Babylon,Hanging Gardens,Babylon|Statue of Zeus,Zeus|Temple of Artemis,Artemis|Mausoleum at Halicarnassus,Mausoleum,Halicarnassus|Colossus of Rhodes,Colossus,Rhodes|Lighthouse of Alexandria,Lighthouse,Alexandria,Pharos'],
-    ['Name the Famous Five (Enid Blyton) – the dog counts!', '📚', '#7bd389', 'Julian|Dick|Anne|George,Georgina|Timmy'],
-    ['Name the characters of the Hundred Acre Wood (Winnie-the-Pooh)', '🍯', '#ff9f43', 'Winnie-the-Pooh,Pooh,Pooh Bear,Winnie|Piglet|Eeyore|Tigger|Rabbit|Owl|Kanga|Roo|Christopher Robin,Christopher'],
-    ['Name the four ghosts in Pac-Man', '👻', '#ff5d8f', 'Blinky|Pinky|Inky|Clyde'],
-    ['Name the four Teenage Mutant Ninja Turtles', '🐢', '#7bd389', 'Leonardo,Leo|Michelangelo,Mikey|Donatello,Donnie|Raphael,Raph'],
-    ['Name the five Tracy brothers in Thunderbirds', '🚀', '#4cc9f0', 'Scott|Virgil|Alan|Gordon|John'],
-    ['Name the Scooby-Doo gang (Mystery Inc.)', '🐕', '#b388ff', 'Scooby-Doo,Scooby,Scoob|Shaggy|Fred,Freddie,Freddy|Daphne|Velma'],
-    ['Name the five original members of Take That', '🎙️', '#ff9f43', 'Gary Barlow,Gary,Barlow|Robbie Williams,Robbie,Williams|Mark Owen,Mark,Owen|Howard Donald,Howard,Donald|Jason Orange,Jason,Orange'],
-    ['Name the five members of One Direction', '🎶', '#ff5d8f', 'Harry Styles,Harry,Styles|Niall Horan,Niall,Horan|Liam Payne,Liam,Payne|Louis Tomlinson,Louis,Tomlinson|Zayn Malik,Zayn,Malik'],
-    ['Name the seven notes in “Do-Re-Mi”', '🎵', '#ffd23f', 'Do,Doe,Doh|Re,Ray|Mi,Me|Fa,Far|So,Sol,Soh|La,Lah|Ti,Te,Tea'],
+    ['Name the months that have 31 days', '📅', '#ff5d8f', 'January,Jan|March,Mar|May|July,Jul|August,Aug|October,Oct|December,Dec', 'M'],
+    ['Name the prime numbers below 30', '🔢', '#4cc9f0', '2,Two|3,Three|5,Five|7,Seven|11,Eleven|13,Thirteen|17,Seventeen|19,Nineteen|23,Twenty three|29,Twenty nine', 'M'],
+    ['Name the five Platonic solids', '🎲', '#b388ff', 'Tetrahedron|Cube,Hexahedron|Octahedron|Dodecahedron|Icosahedron', 'M'],
+    ['Name the six different chess pieces', '♟️', '#ffd23f', 'King|Queen|Rook,Castle|Bishop|Knight,Horse|Pawn', 'G'],
+    ['Name the colours of the snooker balls', '🎱', '#7bd389', 'Red|Yellow|Green|Brown|Blue|Pink|Black', 'G'],
+    ['Name the five colours of the Olympic rings', '⭕', '#4cc9f0', 'Blue|Yellow|Black|Green|Red', 'G'],
+    ['Name the 11 London Underground lines', '🚇', '#ff5d8f', 'Bakerloo|Central|Circle|District|Hammersmith & City,Hammersmith and City,Hammersmith|Jubilee|Metropolitan|Northern|Piccadilly|Victoria|Waterloo & City,Waterloo and City,Waterloo', 'G'],
+    ['Name the 12 signs of the zodiac', '♈', '#b388ff', 'Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces', 'G'],
+    ['Name the six noble gases that occur in nature', '🎈', '#4cc9f0', 'Helium|Neon|Argon|Krypton|Xenon|Radon', 'M'],
+    ['Name the countries that border mainland France', '🇫🇷', '#4cc9f0', 'Belgium|Luxembourg|Germany|Switzerland|Italy|Monaco|Spain|Andorra', 'G'],
+    ['Name the Seven Wonders of the Ancient World', '🏛️', '#ffd23f', 'Great Pyramid of Giza,Pyramid,Pyramids,Great Pyramid,Giza|Hanging Gardens of Babylon,Hanging Gardens,Babylon|Statue of Zeus,Zeus|Temple of Artemis,Artemis|Mausoleum at Halicarnassus,Mausoleum,Halicarnassus|Colossus of Rhodes,Colossus,Rhodes|Lighthouse of Alexandria,Lighthouse,Alexandria,Pharos', 'G'],
+    ['Name the Famous Five (Enid Blyton) – the dog counts!', '📚', '#7bd389', 'Julian|Dick|Anne|George,Georgina|Timmy', 'T'],
+    ['Name the characters of the Hundred Acre Wood (Winnie-the-Pooh)', '🍯', '#ff9f43', 'Winnie-the-Pooh,Pooh,Pooh Bear,Winnie|Piglet|Eeyore|Tigger|Rabbit|Owl|Kanga|Roo|Christopher Robin,Christopher', 'T'],
+    ['Name the four ghosts in Pac-Man', '👻', '#ff5d8f', 'Blinky|Pinky|Inky|Clyde', 'T'],
+    ['Name the four Teenage Mutant Ninja Turtles', '🐢', '#7bd389', 'Leonardo,Leo|Michelangelo,Mikey|Donatello,Donnie|Raphael,Raph', 'T'],
+    ['Name the five Tracy brothers in Thunderbirds', '🚀', '#4cc9f0', 'Scott|Virgil|Alan|Gordon|John', 'T'],
+    ['Name the Scooby-Doo gang (Mystery Inc.)', '🐕', '#b388ff', 'Scooby-Doo,Scooby,Scoob|Shaggy|Fred,Freddie,Freddy|Daphne|Velma', 'T'],
+    ['Name the five original members of Take That', '🎙️', '#ff9f43', 'Gary Barlow,Gary,Barlow|Robbie Williams,Robbie,Williams|Mark Owen,Mark,Owen|Howard Donald,Howard,Donald|Jason Orange,Jason,Orange', 'T'],
+    ['Name the five members of One Direction', '🎶', '#ff5d8f', 'Harry Styles,Harry,Styles|Niall Horan,Niall,Horan|Liam Payne,Liam,Payne|Louis Tomlinson,Louis,Tomlinson|Zayn Malik,Zayn,Malik', 'T'],
+    ['Name the seven notes in “Do-Re-Mi”', '🎵', '#ffd23f', 'Do,Doe,Doh|Re,Ray|Mi,Me|Fa,Far|So,Sol,Soh|La,Lah|Ti,Te,Tea', 'T'],
     // Football: the 92 Premier League and EFL clubs for 2026–27
-    [fb('B'), '⚽', '#7bd389', 'Barnet|Barnsley|Birmingham City,Birmingham,Blues|Blackburn Rovers,Blackburn|Blackpool|Bolton Wanderers,Bolton|Bournemouth,AFC Bournemouth|Bradford City,Bradford|Brentford|Brighton & Hove Albion,Brighton and Hove Albion,Brighton|Bristol City|Bristol Rovers,Gas|Bromley|Burnley|Burton Albion,Burton', 1],
-    [fb('C'), '⚽', '#7bd389', 'Cambridge United,Cambridge|Cardiff City,Cardiff|Charlton Athletic,Charlton|Chelsea|Cheltenham Town,Cheltenham|Chesterfield|Colchester United,Colchester|Coventry City,Coventry|Crawley Town,Crawley|Crewe Alexandra,Crewe|Crystal Palace,Palace', 1],
-    [fb('S'), '⚽', '#7bd389', 'Salford City,Salford|Sheffield United,Sheffield Utd,Sheff Utd,Blades|Sheffield Wednesday,Sheffield Wed,Sheff Wed,Wednesday,Owls|Shrewsbury Town,Shrewsbury|Southampton,Saints|Stevenage|Stockport County,Stockport|Stoke City,Stoke|Sunderland|Swansea City,Swansea|Swindon Town,Swindon', 1],
-    [fb('W'), '⚽', '#7bd389', 'Walsall|Watford|West Bromwich Albion,West Brom,WBA|West Ham United,West Ham|Wigan Athletic,Wigan|AFC Wimbledon,Wimbledon|Wolverhampton Wanderers,Wolves,Wolverhampton|Wrexham|Wycombe Wanderers,Wycombe', 1],
-    [fb('M'), '⚽', '#7bd389', 'Manchester City,Man City,City|Manchester United,Man United,Man Utd,Man U|Mansfield Town,Mansfield|Middlesbrough,Boro|Millwall|Milton Keynes Dons,MK Dons,Milton Keynes', 1],
-    [fb('L'), '⚽', '#7bd389', 'Leeds United,Leeds|Leicester City,Leicester|Leyton Orient,Orient|Lincoln City,Lincoln|Liverpool|Luton Town,Luton', 1],
-    [fb('N'), '⚽', '#7bd389', 'Newcastle United,Newcastle|Newport County,Newport|Northampton Town,Northampton|Norwich City,Norwich|Nottingham Forest,Forest,Notts Forest|Notts County', 1],
-    [fb('P'), '⚽', '#7bd389', 'Peterborough United,Peterborough,Posh|Plymouth Argyle,Plymouth|Port Vale,Vale|Portsmouth,Pompey|Preston North End,Preston,PNE', 1]
+    [fb('B'), '⚽', '#7bd389', 'Barnet|Barnsley|Birmingham City,Birmingham,Blues|Blackburn Rovers,Blackburn|Blackpool|Bolton Wanderers,Bolton|Bournemouth,AFC Bournemouth|Bradford City,Bradford|Brentford|Brighton & Hove Albion,Brighton and Hove Albion,Brighton|Bristol City|Bristol Rovers,Gas|Bromley|Burnley|Burton Albion,Burton', 'F'],
+    [fb('C'), '⚽', '#7bd389', 'Cambridge United,Cambridge|Cardiff City,Cardiff|Charlton Athletic,Charlton|Chelsea|Cheltenham Town,Cheltenham|Chesterfield|Colchester United,Colchester|Coventry City,Coventry|Crawley Town,Crawley|Crewe Alexandra,Crewe|Crystal Palace,Palace', 'F'],
+    [fb('S'), '⚽', '#7bd389', 'Salford City,Salford|Sheffield United,Sheffield Utd,Sheff Utd,Blades|Sheffield Wednesday,Sheffield Wed,Sheff Wed,Wednesday,Owls|Shrewsbury Town,Shrewsbury|Southampton,Saints|Stevenage|Stockport County,Stockport|Stoke City,Stoke|Sunderland|Swansea City,Swansea|Swindon Town,Swindon', 'F'],
+    [fb('W'), '⚽', '#7bd389', 'Walsall|Watford|West Bromwich Albion,West Brom,WBA|West Ham United,West Ham|Wigan Athletic,Wigan|AFC Wimbledon,Wimbledon|Wolverhampton Wanderers,Wolves,Wolverhampton|Wrexham|Wycombe Wanderers,Wycombe', 'F'],
+    [fb('M'), '⚽', '#7bd389', 'Manchester City,Man City,City|Manchester United,Man United,Man Utd,Man U|Mansfield Town,Mansfield|Middlesbrough,Boro|Millwall|Milton Keynes Dons,MK Dons,Milton Keynes', 'F'],
+    [fb('L'), '⚽', '#7bd389', 'Leeds United,Leeds|Leicester City,Leicester|Leyton Orient,Orient|Lincoln City,Lincoln|Liverpool|Luton Town,Luton', 'F'],
+    [fb('N'), '⚽', '#7bd389', 'Newcastle United,Newcastle|Newport County,Newport|Northampton Town,Northampton|Norwich City,Norwich|Nottingham Forest,Forest,Notts Forest|Notts County', 'F'],
+    [fb('P'), '⚽', '#7bd389', 'Peterborough United,Peterborough,Posh|Plymouth Argyle,Plymouth|Port Vale,Vale|Portsmouth,Pompey|Preston North End,Preston,PNE', 'F'],
+    ['Name the square numbers from 1 to 100', '🟦', '#4cc9f0', '1,One|4,Four|9,Nine|16,Sixteen|25,Twenty five|36,Thirty six|49,Forty nine|64,Sixty four|81,Eighty one|100,One hundred,Hundred', 'M'],
+    ['Name the polygons with 3 to 10 sides', '🔷', '#b388ff', 'Triangle|Quadrilateral|Pentagon|Hexagon|Heptagon,Septagon|Octagon|Nonagon,Enneagon|Decagon', 'M'],
+    ['Name the six special quadrilaterals', '◆', '#7bd389', 'Square|Rectangle|Rhombus|Parallelogram|Trapezium,Trapezoid|Kite', 'M'],
+    ['Name the four types of triangle (by sides and angles)', '📐', '#ffd23f', 'Equilateral|Isosceles|Scalene|Right-angled,Right angled,Right', 'M'],
+    ['Name the elements whose symbol is a single letter', '⚗️', '#ff5d8f', 'Hydrogen|Boron|Carbon|Nitrogen|Oxygen|Fluorine|Phosphorus|Sulfur,Sulphur|Potassium|Vanadium|Yttrium|Iodine|Tungsten|Uranium', 'M'],
+    // Football: records and trophies (checked December 2026)
+    ['Name the top 5 all-time Premier League goalscorers', '⚽', '#ffd23f', 'Alan Shearer,Shearer|Harry Kane,Kane|Wayne Rooney,Rooney|Mohamed Salah,Mo Salah,Salah|Andy Cole,Andrew Cole,Cole', 'F'],
+    ['Name the 5 players with the most Premier League appearances', '👟', '#ffd23f', 'James Milner,Milner|Gareth Barry,Barry|Ryan Giggs,Giggs|Frank Lampard,Lampard|David James', 'F'],
+    ['Name the clubs that have won the Premier League', '🏆', '#ffd23f', 'Manchester United,Man United,Man Utd,Man U|Blackburn Rovers,Blackburn|Arsenal|Chelsea|Manchester City,Man City|Leicester City,Leicester|Liverpool', 'F'],
+    ['Name the clubs that have won the FA Cup since 2000', '🏆', '#ff5d8f', 'Chelsea|Liverpool|Arsenal|Manchester United,Man United,Man Utd,Man U|Portsmouth,Pompey|Wigan Athletic,Wigan|Manchester City,Man City|Leicester City,Leicester|Crystal Palace,Palace', 'F'],
+    ['Name the English clubs that have won the European Cup / Champions League', '🏆', '#4cc9f0', 'Manchester United,Man United,Man Utd,Man U|Liverpool|Nottingham Forest,Forest,Notts Forest|Aston Villa,Villa|Chelsea|Manchester City,Man City', 'F'],
+    ["Name the countries that have won the men's World Cup", '🌍', '#7bd389', 'Brazil|Germany,West Germany|Italy|Argentina|France|Uruguay|England|Spain', 'F'],
+    ["Name the countries that have hosted the men's World Cup", '🏟️', '#7bd389', 'Uruguay|Italy|France|Brazil|Switzerland|Sweden|Chile|England|Mexico|Germany,West Germany|Argentina|Spain|USA,United States,America|South Korea,Korea|Japan|South Africa|Russia|Qatar|Canada', 'F'],
+    ['Name the 20 Premier League clubs this season (2026–27)', '⚽', '#b388ff', 'Arsenal|Aston Villa,Villa|Bournemouth,AFC Bournemouth|Brentford|Brighton & Hove Albion,Brighton and Hove Albion,Brighton|Chelsea|Coventry City,Coventry|Crystal Palace,Palace|Everton|Fulham|Hull City,Hull|Ipswich Town,Ipswich|Leeds United,Leeds|Liverpool|Manchester City,Man City|Manchester United,Man United,Man Utd,Man U|Newcastle United,Newcastle|Nottingham Forest,Forest,Notts Forest|Sunderland|Tottenham Hotspur,Tottenham,Spurs', 'F'],
+    ['Name the London clubs in the Premier League this season (2026–27)', '🎡', '#b388ff', 'Arsenal|Brentford|Chelsea|Crystal Palace,Palace|Fulham|Tottenham Hotspur,Tottenham,Spurs', 'F'],
+    ["Name England's team from the 1966 World Cup final", '🦁', '#ff5d8f', 'Gordon Banks,Banks|George Cohen,Cohen|Ray Wilson,Wilson|Nobby Stiles,Stiles,Nobby|Jack Charlton,Jack|Bobby Moore,Moore|Alan Ball,Ball|Roger Hunt,Hunt|Bobby Charlton,Bobby|Geoff Hurst,Hurst|Martin Peters,Peters', 'F'],
+    ["Name the Premier League and Football League clubs with “United” in their name (2026–27)", '⚽', '#7bd389', 'Cambridge United,Cambridge|Colchester United,Colchester|Leeds United,Leeds|Manchester United,Man United,Man Utd,Man U|Newcastle United,Newcastle|Oxford United,Oxford|Peterborough United,Peterborough|Rotherham United,Rotherham|Sheffield United,Sheffield Utd,Sheff Utd|West Ham United,West Ham', 'F'],
   ];
   const key = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
-  return L.map(([q, emo, c, items, foot]) => {
+  return L.map(([q, emo, c, items, cat]) => {
     const its = items.split('|').map(s => { const alts = s.split(','); return {name: alts[0], k: [...new Set(alts.map(key).concat(alts.map(a => key(a.replace(/&/g, '')))))]}; });
-    return {q, fb: !!foot, p: pic(emo, its.length, c), items: its};
+    return {q, cat, fb: cat === 'F', p: pic(emo, its.length, c), items: its};
   });
 })();
 const lsNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, '');
@@ -2340,7 +2358,7 @@ function renderLobby(g, pl, amHost){
     <div class="players">${pl.map(p=>`<span class="pl">${avatar(p)}${esc(p.presence.name)}${p.presence.host?' 👑':''}${isMeP(p)?'<span class="you">you</span>':''}</span>`).join('')}</div>
     <div class="settings">
       <label style="grid-column:1/-1">Game type${sel('m', [['mc','Multiple choice'],['cw','🎯 Closest Wins (guess the number)'],['ls','📝 Name them all (lists)']], g.m || 'mc')}</label>
-      ${g.m === 'ls' ? `<label>Lists${sel('n', [[6,'6'],[8,'8'],[10,'10'],[12,'12']], g.n)}</label><label>Time each${sel('d', [[45,'45 s'],[60,'60 s'],[90,'90 s'],[120,'120 s']], g.d)}</label>
+      ${g.m === 'ls' ? `<label style="grid-column:1/-1">Category${sel('lc', LS_CATS.map(([k,v]) => [k, v + ' (' + (k === 'mix' ? LS.length : LS.filter(q => q.cat === k).length) + ')']), g.lc || 'mix')}</label><label>Lists${sel('n', [[6,'6'],[8,'8'],[10,'10'],[12,'12']], g.n)}</label><label>Time each${sel('d', [[45,'45 s'],[60,'60 s'],[90,'90 s'],[120,'120 s']], g.d)}</label>
       <div class="note" style="grid-column:1/-1;margin:0">Name as many as you can from each list (like the Seven Dwarfs) — press Enter after each one. Small spelling slips are fine. You score up to 10 for the share you find; getting the whole list scores 10 plus a 5-point bonus.</div>` : g.m === 'cw' ? `<label>Time each${sel('d', [[20,'20 s'],[30,'30 s'],[45,'45 s'],[60,'60 s']], g.d)}</label>
       <div class="note" style="grid-column:1/-1;margin:0">10 number questions with pictures. Everyone types a guess and scores up to 10 — the closer, the more (scaled for big and small answers). Only an exact guess gets 10, plus a 5-point bonus. The last question counts double, and each player has one <b>★ golden guess</b> that doubles their score.</div>` : `
       <label>Difficulty${sel('lv', [['h','Hard'],['s','Standard'],['m','Mixed']], g.lv || 'm')}</label>
@@ -2438,7 +2456,7 @@ function renderOver(g, pl, amHost){
   let headline = 'Game over!';
   if (top) headline = st.length === 1 ? `You scored ${top.s}!` : tie ? "It's a tie! 🤝" : `🏆 ${esc(top.p.presence.name)} wins!`;
   return `<div class="card"><div class="win">${headline}</div>
-    <p class="center mut" style="margin:0">${g.m === 'ls' ? `📝 Name them all · ${g.q.length} lists · up to 10 points a list` : g.m === 'cw' ? `🎯 Closest Wins · ${g.q.length} questions · up to 10 points a question` : `${g.q.length} questions · ${esc(LEVELS[g.lv]||'Mixed')} · ${esc(g.cat)}`}</p>
+    <p class="center mut" style="margin:0">${g.m === 'ls' ? `📝 Name them all · ${esc((LS_CATS.find(c => c[0] === (g.lc || 'mix')) || [,'Mixed'])[1])} · ${g.q.length} lists` : g.m === 'cw' ? `🎯 Closest Wins · ${g.q.length} questions · up to 10 points a question` : `${g.q.length} questions · ${esc(LEVELS[g.lv]||'Mixed')} · ${esc(g.cat)}`}</p>
     ${board(g, pl, false)}
     <div class="btns">${amHost ? `<button class="big primary" data-act="again">Play again</button>` : `<p class="status mut">Waiting for the host to start another round…</p>`}
     <button class="big ghost" data-act="leave">Leave game</button></div></div>`;
@@ -2625,7 +2643,7 @@ const actions = {
   },
   start(){
     const g = myP.g; if (!g) return;
-    if (g.m === 'ls'){ const e = Date.now(); setP({g:{...g, e, ph:'c', qi:0, q:(() => { let f = 0; return shuffle(LS.map((_,i)=>i)).filter(i => !LS[i].fb || f++ < 2).slice(0, g.n || 10); })()}, ans:{e, a:{}}}); return; }
+    if (g.m === 'ls'){ const e = Date.now(); setP({g:{...g, e, ph:'c', qi:0, q:(() => { let f = 0; const c = g.lc || 'mix'; return shuffle(LS.map((_,i)=>i)).filter(i => c === 'mix' ? (!LS[i].fb || f++ < 3) : LS[i].cat === c).slice(0, g.n || 10); })()}, ans:{e, a:{}}}); return; }
     if (g.m === 'cw'){ const e = Date.now(); setP({g:{...g, e, ph:'c', qi:0, q:CW.map((_,i)=>i)}, ans:{e, a:{}}}); return; }
     let pool = Q.map((q,i)=>i).filter(i => Q[i].lv === 's' || Q[i].lv === 'h'); if (g.cat !== 'Mixed') pool = pool.filter(i => Q[i].c === g.cat);
     const lv = g.lv || 'm'; if (lv !== 'm') pool = pool.filter(i => Q[i].lv === lv);
@@ -3147,7 +3165,7 @@ app.addEventListener('keydown', e => {
 });
 app.addEventListener('change', e => {
   const k = e.target.dataset && e.target.dataset.set; if (!k || !myP.g) return;
-  const v = (k === 'cat' || k === 'lv' || k === 'm') ? e.target.value : parseInt(e.target.value, 10);
+  const v = (k === 'cat' || k === 'lv' || k === 'm' || k === 'lc') ? e.target.value : parseInt(e.target.value, 10);
   if (k === 'm'){ setG({m: v, d: v === 'cw' ? 30 : v === 'ls' ? 60 : 15, n: 10}); return; }
   setG({[k]: v});
 });

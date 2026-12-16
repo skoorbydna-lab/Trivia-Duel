@@ -18,9 +18,10 @@ A quick-fire multiple-choice trivia game with a British flavour. Same questions,
 - 500 points for a correct answer plus up to 500 more for speed
 
 ## Name them all
-- A third game type: name as many as you can from a list (the Seven Dwarfs, Santa's reindeer, primes below 30, Tube lines, Henry VIII's wives and more), 40 lists and 272 answers in all
-- Includes 8 football lists – the Premier League and Football League clubs for 2026–27 beginning with B, C, L, M, N, P, S and W (at most two per game); update them each summer after promotion and relegation
-- Vague answers that fit two items ("Sheffield", "Bristol") don't count
+- A third game type: name as many as you can from a list – 56 lists and over 400 answers
+- Categories: Football (19), General knowledge (12), Maths & Science (11), TV, Film & Music (14), or Mixed (at most three football lists per Mixed game)
+- Football includes clubs by letter, the 20 Premier League clubs, top-5 Premier League scorers and appearances, Premier League / FA Cup / European Cup winners, World Cup winners and hosts, and England's 1966 team
+- Checked December 2026. Each summer, update the club lists (promotion and relegation) and the trophy lists; the top-5 scorers and appearances lists only need checking if an active player nears the top 5
 - Type one at a time and press Enter; small spelling slips are accepted, and wrong guesses are shown crossed out
 - Up to 10 points a list for the share you find; the whole list scores 10 plus a 5-point bonus
 - Players see each other's running count while they type; the reveal shows every answer and how many people found it
