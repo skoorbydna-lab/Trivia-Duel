@@ -2016,7 +2016,7 @@ ${[...Array(14)].map((_,i)=>`<rect x="${32+i*24.7}" y="74" width="23" height="14
 <rect x="160" y="110" width="80" height="140" fill="#d8b46a"/>${[0,1,2,3].map(i=>`<rect x="${170+i*17}" y="170" width="9" height="70" fill="#a8843f"/>`).join('')}
 <rect x="152" y="60" width="96" height="60" fill="#e6c57d"/><circle cx="200" cy="90" r="24" fill="${wh}" stroke="${gold}" stroke-width="4"/><line x1="200" y1="90" x2="200" y2="74" stroke="${dk}" stroke-width="3"/><line x1="200" y1="90" x2="211" y2="95" stroke="${dk}" stroke-width="3"/>
 <path d="M152 60 L200 8 L248 60 Z" fill="#4f5b5e"/><line x1="300" y1="250" x2="300" y2="8" stroke="${gold}" stroke-width="3" stroke-dasharray="6 6"/><text x="312" y="135" ${F} font-size="40" fill="${gold}">?</text>`)},
-  {q:'In what year was the first Christmas card sent?', a:1843, u:'', n:'Sent in London – the idea took off from there', p:svg(`<rect x="50" y="90" width="300" height="160" rx="10" fill="#f3dfb8"/><path d="M50 90 L200 180 L350 90" fill="none" stroke="#c7a873" stroke-width="5"/>
+  {q:'In what year was the first Christmas card sent?', a:1843, u:'', y:100, n:'Sent in London – the idea took off from there', p:svg(`<rect x="50" y="90" width="300" height="160" rx="10" fill="#f3dfb8"/><path d="M50 90 L200 180 L350 90" fill="none" stroke="#c7a873" stroke-width="5"/>
 <g transform="rotate(-8 190 100)"><rect x="110" y="22" width="170" height="150" rx="8" fill="${wh}"/><circle cx="180" cy="80" r="11" fill="${red}"/><circle cx="198" cy="74" r="11" fill="${red}"/><circle cx="192" cy="94" r="11" fill="${red}"/>
 <path d="M150 70 q30 -30 30 10 q-30 20 -30 -10z M240 70 q-30 -30 -30 10 q30 20 30 -10z" fill="${pine}"/><text x="195" y="145" text-anchor="middle" ${F} font-size="22" fill="${dk}">Merry Christmas</text></g>
 <rect x="282" y="190" width="48" height="50" rx="4" fill="${red}" stroke="${wh}" stroke-width="3" stroke-dasharray="4 3"/><text x="306" y="222" text-anchor="middle" ${F} font-size="22" fill="${wh}">?</text>`)},
@@ -2028,7 +2028,7 @@ ${[[30,30],[90,240],[160,40],[210,250],[300,30],[370,200],[250,120],[60,140]].ma
 <circle cx="80" cy="150" r="56" fill="#2e79b8"/><path d="M50 120 q20 -10 30 10 q-5 20 -25 15z M90 160 q25 -10 35 10 q-10 25 -30 10z" fill="${pine}"/>
 <circle cx="330" cy="120" r="30" fill="#d9d4c8"/><circle cx="320" cy="112" r="6" fill="#b5afa2"/><circle cx="340" cy="132" r="4" fill="#b5afa2"/>
 <path d="M140 140 Q230 70 296 115" fill="none" stroke="${gold}" stroke-width="4" stroke-dasharray="8 8"/><text x="220" y="210" text-anchor="middle" ${F} font-size="34" fill="${gold}">? km</text>`)},
-  {q:'In what year was the board game Monopoly first published?', a:1935, u:'', n:'Its roots go back to a 1904 game called The Landlord’s Game', p:svg(`<rect x="80" y="20" width="240" height="240" rx="10" fill="#d8ecd6"/><rect x="120" y="60" width="160" height="160" fill="#eaf5e7"/>
+  {q:'In what year was the board game Monopoly first published?', a:1935, u:'', y:100, n:'Its roots go back to a 1904 game called The Landlord’s Game', p:svg(`<rect x="80" y="20" width="240" height="240" rx="10" fill="#d8ecd6"/><rect x="120" y="60" width="160" height="160" fill="#eaf5e7"/>
 ${[...Array(6)].map((_,i)=>`<rect x="${80+i*40}" y="20" width="40" height="40" fill="none" stroke="#3a5a3e" stroke-width="2"/><rect x="${80+i*40}" y="220" width="40" height="40" fill="none" stroke="#3a5a3e" stroke-width="2"/><rect x="80" y="${20+i*40}" width="40" height="40" fill="none" stroke="#3a5a3e" stroke-width="2"/><rect x="280" y="${20+i*40}" width="40" height="40" fill="none" stroke="#3a5a3e" stroke-width="2"/>`).join('')}
 ${[[120,red],[160,red],[200,gold],[240,'#2e79b8']].map(([x,c])=>`<rect x="${x}" y="20" width="40" height="10" fill="${c}"/>`).join('')}
 <g transform="rotate(-12 170 140)"><rect x="140" y="110" width="56" height="56" rx="10" fill="${wh}" stroke="${dk}" stroke-width="2"/>${[[154,124],[182,152],[168,138]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${dk}"/>`).join('')}</g>
@@ -2040,13 +2040,22 @@ ${[[120,red],[160,red],[200,gold],[240,'#2e79b8']].map(([x,c])=>`<rect x="${x}" 
 })();
 const cwFmt = (q, n) => q.u === '' ? String(n) : Number(n).toLocaleString('en-GB');
 function cwGold(p, g, i){ const a = p.presence && p.presence.ans; return !!(a && a.e === g.e && a.gd === i); }
-// Who wins question i: closest guess (ties share). 1 point, 2 on the final; golden guess ×3; exact guess +1.
+// Score out of 10 for a guess. Scaled by magnitude: for counts and sizes it uses the ratio
+// (being 3 times too big or too small scores 0), so 78 for 88 scores the same as 340,000 for 384,400.
+// Years (y) use distance instead: 100 years out scores 0. Only an exact guess gets 10, plus a 5-point bonus.
+const CW_RATIO = 3, CW_EXACT = 5;
+function cwScore(q, v){
+  v = +v; if (!Number.isFinite(v)) return 0;
+  if (v === q.a) return 10 + CW_EXACT;
+  let r;
+  if (q.y) r = Math.abs(v - q.a) / q.y;
+  else { if (v <= 0) return 0; r = Math.abs(Math.log(v / q.a)) / Math.log(CW_RATIO); }
+  return Math.min(9, Math.max(0, Math.round(10 * (1 - r))));
+}
+// Points for question i: score ×2 on the final question, ×2 again with a golden guess.
 function cwAward(g, pl, i){
-  const q = CW[g.q[i]], ds = [], m = new Map();
-  pl.forEach(p => { const a = answerOf(p, g, i); if (a && Number.isFinite(+a[0])) ds.push([p, Math.abs(+a[0] - q.a)]); });
-  if (!ds.length) return m;
-  const best = Math.min(...ds.map(d => d[1]));
-  ds.forEach(([p, d]) => { if (d === best){ let pt = q.x2 ? 2 : 1; if (cwGold(p, g, i)) pt *= 3; if (d === 0) pt += 1; m.set(p.peer, pt); } });
+  const q = CW[g.q[i]], m = new Map();
+  pl.forEach(p => { const a = answerOf(p, g, i); if (!a) return; let pt = cwScore(q, a[0]); if (q.x2) pt *= 2; if (cwGold(p, g, i)) pt *= 2; m.set(p.peer, pt); });
   return m;
 }
 
@@ -2191,7 +2200,7 @@ function render(d){
   if (g.ph === 'c' && S.daily) return head + `<div class="card center"><h2>${S.catchup ? esc(weekdayOf(S.daily)) + "'s quiz (catch-up)" : "Today's Daily Quiz"}</h2><p class="mut">${g.q.length} hard questions · mixed topics · ${g.d}s each</p>
       <div class="count" id="tnum">3</div><p class="mut">One attempt only — good luck, ${esc(P.profile ? P.profile.name : '')}!</p></div>`;
   if (g.ph === 'c' && g.m === 'cw') return head + `<div class="card center"><h2>🎯 Closest Wins!</h2><p class="mut">${g.q.length} number questions · ${g.d}s each</p>
-      <div class="count" id="tnum">3</div><p class="mut">Type a number — the closest guess takes the points.</p></div>`;
+      <div class="count" id="tnum">3</div><p class="mut">Score up to 10 a question — the closer, the more.</p></div>`;
   if (g.ph === 'q' || g.ph === 'r') if (g.m === 'cw') return head + renderCW(g, pl);
   if (g.ph === 'c') return head + `<div class="card center"><h2>Get ready!</h2><p class="mut">${g.q.length} questions · ${esc(LEVELS[g.lv]||'Mixed')} · ${esc(g.cat)} · ${g.d}s each</p>
       <div class="count" id="tnum">3</div><p class="mut">Faster correct answers score more points.</p></div>`;
@@ -2226,7 +2235,7 @@ function renderLobby(g, pl, amHost){
     <div class="settings">
       <label style="grid-column:1/-1">Game type${sel('m', [['mc','Multiple choice'],['cw','🎯 Closest Wins (guess the number)']], g.m || 'mc')}</label>
       ${g.m === 'cw' ? `<label>Time each${sel('d', [[20,'20 s'],[30,'30 s'],[45,'45 s'],[60,'60 s']], g.d)}</label>
-      <div class="note" style="grid-column:1/-1;margin:0">10 number questions with pictures. Everyone types a guess; the closest wins 1 point (the last question is worth double). Each player has one <b>★ golden guess</b> that scores triple if it wins, and an exact guess earns a bonus point.</div>` : `
+      <div class="note" style="grid-column:1/-1;margin:0">10 number questions with pictures. Everyone types a guess and scores up to 10 — the closer, the more (scaled for big and small answers). Only an exact guess gets 10, plus a 5-point bonus. The last question counts double, and each player has one <b>★ golden guess</b> that doubles their score.</div>` : `
       <label>Difficulty${sel('lv', [['h','Hard'],['s','Standard'],['m','Mixed']], g.lv || 'm')}</label>
       <label>Category${sel('cat', [['Mixed','Mixed'], ...CATS.map(c=>[c,c])], g.cat)}</label>
       <label>Questions${sel('n', [[5,'5'],[10,'10'],[15,'15'],[20,'20']], g.n)}</label>
@@ -2273,23 +2282,23 @@ function renderCW(g, pl){
     else {
       const used = myP.ans && myP.ans.e === g.e && Number.isInteger(myP.ans.gd);
       mid = `<div class="row cwin"><input id="cwg" inputmode="decimal" autocomplete="off" placeholder="Your guess${q.u ? ' (' + esc(q.u) + ')' : ''}" value="${esc(S.cwDraft || '')}"><button class="primary" data-act="cwsub">Lock in</button></div>
-        <button class="cwgold ${S.cwGold ? 'on' : ''}" data-act="cwgold" ${used ? 'disabled' : ''}>${used ? '★ Golden guess already used' : S.cwGold ? '★ Golden guess ON — triple if you win!' : '☆ Use my golden guess here'}</button>`;
+        <button class="cwgold ${S.cwGold ? 'on' : ''}" data-act="cwgold" ${used ? 'disabled' : ''}>${used ? '★ Golden guess already used' : S.cwGold ? '★ Golden guess ON — double points!' : '☆ Use my golden guess here'}</button>`;
     }
     const answered = pl.filter(p => answerOf(p, g, g.qi)).length;
     return head + mid + `<p class="status"><span class="mut">${answered} of ${pl.length} locked in</span></p>
       <div class="players" style="justify-content:center">${pl.map(p=>`<span class="pl ${answerOf(p,g,g.qi)?'done':''}">${avatar(p)}${esc(p.presence.name)}${answerOf(p,g,g.qi)?' <span class="tick">✓</span>':''}</span>`).join('')}</div>`;
   }
   const aw = cwAward(g, pl, g.qi);
-  const rows = pl.map(p => ({p, a: answerOf(p, g, g.qi)})).map(r => ({...r, d: r.a ? Math.abs(+r.a[0] - q.a) : Infinity})).sort((x,y) => x.d - y.d);
+  const rows = pl.map(p => ({p, a: answerOf(p, g, g.qi)})).map(r => ({...r, d: r.a ? Math.abs(+r.a[0] - q.a) : Infinity})).sort((x,y) => (aw.get(y.p.peer)||0) - (aw.get(x.p.peer)||0) || x.d - y.d);
   return head + `<div class="cwans"><b id="cwa" data-a="${q.a}">${esc(cwFmt(q, q.a))}</b>${unit}<p>${esc(q.n)}</p></div>
-    <div class="board">${rows.map(r => { const pt = aw.get(r.p.peer); return `<div class="br ${isMeP(r.p)?'me':''}">${avatar(r.p)}<span class="nm">${esc(r.p.presence.name)}${cwGold(r.p, g, g.qi) ? ' ★' : ''}<small>${r.a ? 'Guessed ' + esc(cwFmt(q, r.a[0])) + (r.d ? ' · ' + esc(cwFmt(q, r.d)) + ' away' : ' · spot on!') : 'No guess'}</small></span><span class="sc" style="color:${pt ? 'var(--good)' : 'var(--mut)'}">${pt ? '+' + pt : '–'}</span></div>`; }).join('')}</div>
+    <div class="board">${rows.map(r => { const pt = aw.get(r.p.peer); return `<div class="br ${isMeP(r.p)?'me':''}">${avatar(r.p)}<span class="nm">${esc(r.p.presence.name)}${cwGold(r.p, g, g.qi) ? ' ★' : ''}<small>${r.a ? 'Guessed ' + esc(cwFmt(q, r.a[0])) + (r.d ? ' · ' + esc(cwFmt(q, r.d)) + ' away' : ' · spot on!') : 'No guess'}</small></span><span class="sc" style="color:${pt ? 'var(--good)' : 'var(--mut)'}">${r.a ? '+' + (pt||0) : '–'}</span></div>`; }).join('')}</div>
     <h2 style="margin:18px 0 0;font-size:18px">Running totals</h2>${board(g, pl, false)}`;
 }
 
 function board(g, pl, showDelta){
   const st = standings(g, pl), medals = ['🥇','🥈','🥉'];
   return `<div class="board">${st.map((r,i)=>`<div class="br ${isMeP(r.p)?'me':''}"><span class="rk">${g.ph==='o'&&i<3?medals[i]:i+1}</span>${avatar(r.p)}<span class="nm">${esc(r.p.presence.name)}${isMeP(r.p)?'<span class="you">you</span>':''}</span>
-    ${showDelta ? `<span class="dl ${r.last?'g':'b'}">${r.last?'+'+r.last:'✗'}</span>` : `<span class="dl mut">${r.c}/${g.q.length}</span>`}<span class="sc">${r.s}</span></div>`).join('')}</div>`;
+    ${showDelta ? `<span class="dl ${r.last?'g':'b'}">${r.last?'+'+r.last:'✗'}</span>` : (g.m === 'cw' ? '' : `<span class="dl mut">${r.c}/${g.q.length}</span>`)}<span class="sc">${r.s}</span></div>`).join('')}</div>`;
 }
 
 function renderOver(g, pl, amHost){
@@ -2299,7 +2308,7 @@ function renderOver(g, pl, amHost){
   let headline = 'Game over!';
   if (top) headline = st.length === 1 ? `You scored ${top.s}!` : tie ? "It's a tie! 🤝" : `🏆 ${esc(top.p.presence.name)} wins!`;
   return `<div class="card"><div class="win">${headline}</div>
-    <p class="center mut" style="margin:0">${g.m === 'cw' ? `🎯 Closest Wins · ${g.q.length} questions · closest guess wins` : `${g.q.length} questions · ${esc(LEVELS[g.lv]||'Mixed')} · ${esc(g.cat)}`}</p>
+    <p class="center mut" style="margin:0">${g.m === 'cw' ? `🎯 Closest Wins · ${g.q.length} questions · up to 10 points a question` : `${g.q.length} questions · ${esc(LEVELS[g.lv]||'Mixed')} · ${esc(g.cat)}`}</p>
     ${board(g, pl, false)}
     <div class="btns">${amHost ? `<button class="big primary" data-act="again">Play again</button>` : `<p class="status mut">Waiting for the host to start another round…</p>`}
     <button class="big ghost" data-act="leave">Leave game</button></div></div>`;

@@ -19,8 +19,10 @@ A quick-fire multiple-choice trivia game with a British flavour. Same questions,
 
 ## Closest Wins
 - A second game type in the lobby: 10 number questions, each with its own picture
-- Everyone types a guess; the closest wins 1 point (ties share it), and the last question is worth double
-- One ★ golden guess per player scores triple if it wins; an exact guess earns a bonus point
+- Everyone types a guess and scores out of 10: the closer, the more
+- Scaled for magnitude: counts and sizes are judged by ratio (3 times too big or too small scores 0); years score 0 at 100 years out
+- Only an exact guess scores 10, plus a 5-point bonus
+- The last question counts double, and each player's one ★ golden guess doubles their score
 - The answer counts up on the reveal, with everyone's guesses and how far away they were
 
 Runs on Firebase (Firestore collections `trivia_rooms`, `trivia_players`, `trivia_daily`).
